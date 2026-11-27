@@ -78,6 +78,9 @@ export interface MonoDevOptions {
         /** COMMIT by running git rev-parse HEAD */
         COMMIT?: boolean;
     };
+
+    /** Enable oxlint (will be removed after migration) **/
+    oxlint?: boolean;
 }
 
 export interface LibExportConfig {
@@ -139,7 +142,7 @@ export const getProjectPackageJsonPath = (): string => {
     return path.resolve(currJson);
 };
 export const getMonodevVersion = (): string => {
-    return import.meta.env.VERSION;
+    return import.meta.env.VERSION as string;
 };
 
 export interface ProjectLocation {

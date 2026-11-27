@@ -11,7 +11,7 @@ tasks:
   dev:
     cmds:
       # uncomment if needed to iterate theme changes
-      # - task: mdbook:config
+      - task: mdbook:config
       - rm -rf book
       - shwoop book -w src -w theme --host -- {{.TASK_EXE}} build
   build:

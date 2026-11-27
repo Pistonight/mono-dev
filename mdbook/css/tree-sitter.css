@@ -105,6 +105,7 @@ pre.treesitter > code::selection {
 :root {
   --ts-comment:   var(--ts-overlay2);
   --ts-string:    var(--ts-green);
+  --ts-regexp:    var(--ts-red);
   --ts-escape:    var(--ts-pink);
   --ts-keyword:   var(--ts-mauve);
   --ts-function:  var(--ts-yellow);
@@ -135,7 +136,7 @@ pre.treesitter > code::selection {
 
 /* Literals. */
 .ts-string-regexp {
-    color: var(--ts-red);
+    color: var(--ts-regexp);
 }
 .ts-string, .ts-character {
     color: var(--ts-string);
@@ -143,8 +144,17 @@ pre.treesitter > code::selection {
 .ts-string-special, .ts-string-escape, .ts-escape, .ts-character-special {
     color: var(--ts-escape);
 }
+.ts-string-special-url {
+    color: var(--ts-string);
+}
 .ts-string > .ts-guess, .ts-string-regexp > .ts-guess, .ts-character > .ts-guess {
     color: inherit;
+}
+.ts-string-regexp > span {
+    color: var(--ts-regexp);
+}
+.ts-string-regexp > span.ts-string-escape {
+    color: var(--ts-escape);
 }
 
 /* Keywords */
@@ -182,7 +192,7 @@ pre.treesitter > code::selection {
 .ts-constructor { /* some imports stuff are treated as constructor */
     color: var(--ts-type);
 }
-.ts-tag-tsx, .ts-tag-javascript {
+.ts-tag, .ts-tag-tsx, .ts-tag-javascript {
     color: var(--ts-type);
 }
 
@@ -222,7 +232,7 @@ pre.treesitter > code::selection {
 }
 
 /* Attributes */
-.ts-attribute { color: var(--ts-attribute); }
+.ts-attribute { color: var(--ts-macro); }
 .ts-tag-attribute { color: var(--ts-attribute); }
 
 /* Text */

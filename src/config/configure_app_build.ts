@@ -1,3 +1,4 @@
+/** called by vite to setup app-build config */
 import fs from "node:fs";
 import path from "node:path";
 
@@ -6,6 +7,7 @@ import { defineConfig } from "vite";
 import type { OutputOptions as RolldownOutputOptions } from "rolldown";
 
 import {
+    errstr,
     filterDependencies,
     getProjectPackageJsonPath,
     logInfo,
@@ -182,7 +184,7 @@ const findHttps = () => {
                     }
                 }
             } catch (e) {
-                logWarn(`failed to read cert.pem: ${e}`);
+                logWarn(`failed to read cert.pem: ${errstr(e)}`);
             }
             logInfo(`using HTTPS key and cert from "${directory}"`);
             return { key, cert, hostname };

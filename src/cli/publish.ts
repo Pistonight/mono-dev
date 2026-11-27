@@ -114,7 +114,7 @@ export const runPublish = async (args: string[]): Promise<number> => {
     // add dist/**/* to files
     let shouldAddDistToFiles = true;
     if (packageJson.files) {
-        for (const f in packageJson.files) {
+        for (const f of packageJson.files) {
             if (f.startsWith("dist")) {
                 logWarn(
                     "not adding 'dist/**/*' to files since there are dist paths specified in original package.json",

@@ -40,13 +40,13 @@ to use such feature.
 ## Tools
 
 > [!IMPORTANT]
-> We will soon migrate from `eslint` to `oxlint`  and `prettier` to `oxfmt`,
+> We will soon migrate `prettier` to `oxfmt`,
 > if everything works out and there aren't any compatibility issues discovered
 > during the migration.
 
 TypeScript projects use:
 - `prettier` for formatting
-- `eslint` for checking code style and issues
+- `oxlint` for checking code style and issues
 - `tsc` for type checking and generating `d.ts` files for libraries
 - `vitest` for testing
 - `vite` for bundling library or app
@@ -96,6 +96,7 @@ Running `pnpm up mono-dev` will resolve the latest commit and update it.
     .prettierignore
     .eslintcache
     /eslint.config.js
+    /oxlint.config.*
     /tsconfig*.json
     /mono-dev
     /dist
@@ -103,19 +104,21 @@ Running `pnpm up mono-dev` will resolve the latest commit and update it.
     ```
 
 ## Type Checking & Linting
-`mono-dev` automatically generates type checking configs based on directory structure:
+`mono-dev` automatically generates type checking configs based on directory
+structure:
+
 - Each directory is type-checked separately
   and allow for different env config (for example, `src` vs `scripts`)
-- no DOM and no types exist by default. They need to be manually included in `env.d.ts`
-  in each directory. Only directories with `env.d.ts` will be checked.
-- If root directory contain any TypeScript stuff, it will be checked as well
-- ESLint only checks the TypeScript projects. If you use ECMAScript, you opt-out of safety anyway
+- no DOM and no types exist by default. They need to be manually included in
+  `env.d.ts` in each directory. Only directories with `env.d.ts` will be checked.
+- If root directory contain any TypeScript stuff, it will be checked as well.
+- Oxlint only checks the TypeScript projects. If you use ECMAScript,
+  you opt-out of safety anyway.
 
 > [!NOTE]
-> For LSP and compatibility with other tools, ESLint and tsconfig files
+> For LSP and compatibility with other tools, Oxlint and tsconfig files
 > will be generated at the project root (like how they are for a regular project).
-> For eslint-lsp, you may need to add `eslint` dependency to downstream in order
-> for the server to find the eslint library.
+> They should be git-ignored as the `check` task will re-generate them on demand.
 
 ## Import Path remapping
 

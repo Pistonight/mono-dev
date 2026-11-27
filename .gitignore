@@ -6,6 +6,7 @@ node_modules
 /target
 .prettierignore
 /eslint.config.js
+/oxlint.config.mts
 /tsconfig*.json
 /*.tgz
 /pack

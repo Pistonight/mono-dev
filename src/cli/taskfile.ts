@@ -107,6 +107,7 @@ function process_file(filepath: string): boolean {
     let current_text = text;
     let had_warning = false;
 
+    // oxlint-disable-next-line typescript/no-unsafe-argument
     for (const [name, task] of Object.entries(tasks)) {
         if (!task || typeof task !== "object") continue;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
