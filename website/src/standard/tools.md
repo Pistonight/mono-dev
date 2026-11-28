@@ -68,8 +68,11 @@ For TypeScript/ECMAScript (aka JS) projects:
 - Install NodeJS **v26** with PNPM: `pnpm i -g node@26`.
 - Some projects may also need [Bun](https://bun.com/docs/installation).
   You can either install it standalone or through PNPM: `pnpm i -g bun`
-- Install TypeScript and ESLint extension for VS Code, or if you use another editor,
+- Install TypeScript and OxLint extension for VS Code, or if you use another editor,
   the corresponding TypeScript extension/plugin for that editor.
+
+> [!NOTE]
+> Some projects still use ESLint, but everything is being migrated to oxlint.
 
 ## C/C++
 For C or C++ projects:

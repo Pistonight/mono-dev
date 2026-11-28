@@ -6,7 +6,7 @@ import {
     genTypeScriptConfig,
     resolveViteLibConfig,
 } from "#config";
-import { executeNode, getProjectLocations, logError, logInfo, type PackageJson } from "#util";
+import { executeVitest, getProjectLocations, logError, logInfo, type PackageJson } from "#util";
 
 export const runTest = async (args: string[]): Promise<number> => {
     const { packageJsonPath, rootDir, cacheDir } = getProjectLocations();
@@ -26,8 +26,8 @@ export const runTest = async (args: string[]): Promise<number> => {
     }
 
     const result = viteConfigPath
-        ? executeNode("vitest", rootDir, ["--config", viteConfigPath, ...args])
-        : executeNode("vitest", rootDir, args);
+        ? executeVitest(rootDir, ["--config", viteConfigPath, ...args])
+        : executeVitest(rootDir, args);
     if (result.err) {
         return 1;
     }

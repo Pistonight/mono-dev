@@ -81,6 +81,8 @@ export const genVitePlugins = (packageJson: PackageJson): Plugin[] => {
     if (packageJson["pistonight/mono-dev"]?.wasm) {
         plugins.push(vitePluginWasm());
     }
+    // plugins don't get typed correctly
+    // oxlint-disable-next-line typescript/no-unsafe-return
     return plugins;
 };
 

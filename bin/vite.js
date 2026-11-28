@@ -1,2 +1,2 @@
-import { executeShim } from "../dist/cli/index.js";
-executeShim("vite");
+import { executeViteShim } from "../dist/cli/shims.js";
+executeViteShim();

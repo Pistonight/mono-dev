@@ -3,6 +3,7 @@ import fs from "node:fs";
 import {
     checkMonodevVersion,
     genEslintConfig,
+    genOxlintConfig,
     genPackageConfig,
     genTypeScriptConfig,
 } from "#config";
@@ -13,6 +14,8 @@ export const runConfig = async (_args: string[]): Promise<number> => {
     checkMonodevVersion(cacheDir);
     const packageJson: PackageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
 
+    const useOxlint = packageJson["pistonight/mono-dev"]?.oxlint;
+
     const result = await genPackageConfig(packageJson, packageJsonPath);
     if ("err" in result) {
         logError("failed to config package: " + result.err);
@@ -21,7 +24,11 @@ export const runConfig = async (_args: string[]): Promise<number> => {
     const ts = await genTypeScriptConfig(packageJson);
 
     if (ts.projectCount) {
-        genEslintConfig(rootDir);
+        if (useOxlint) {
+            genOxlintConfig(rootDir);
+        } else {
+            genEslintConfig(rootDir);
+        }
     } else {
         logInfo("not generating eslint config because no typescript directories exist");
     }

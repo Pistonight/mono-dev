@@ -1,39 +1,92 @@
 import fs from "node:fs";
 import path from "node:path";
+import url from "node:url";
+import process from "node:process";
 import child_process from "node:child_process";
 
-import { getProjectPackageJsonPath, MONO_DEV_BIN_PATH } from "./misc.ts";
+import { MONO_DEV_PATH } from "./misc.ts";
 import { errstr, type Void } from "./result.ts";
 
-export const executeShim = (bin: string): never => {
-    const args = process.argv.slice(2);
-    const child = spawnNodeBinaryFromMonodev(bin, path.dirname(getProjectPackageJsonPath()), args);
-    process.exit(child.status ?? 0);
+export const executeVitestShim = (): Void<string> => {
+    return executePackageBin("vitest", "vitest/vitest.mjs", process.cwd(), process.argv.slice(2), {
+        exit: true,
+    });
+};
+export const executeVitest = (cwd: string, args: string[]): Void<string> => {
+    return executePackageBin("vitest", "vitest/vitest.mjs", cwd, args, {});
+};
+export const executeViteShim = (): Void<string> => {
+    return executePackageBin("vite", "vite/bin/vite.js", process.cwd(), process.argv.slice(2), {
+        exit: true,
+    });
+};
+export const executeVite = (cwd: string, args: string[]): Void<string> => {
+    return executePackageBin("vite", "vite/bin/vite.js", cwd, args, {});
+};
+export const executeOxlint = (cwd: string, args: string[]): Void<string> => {
+    return executePackageBin("oxlint", "oxlint/bin/oxlint", cwd, args, {});
+};
+export const executeESLint = (cwd: string, args: string[]): Void<string> => {
+    return executePackageBin("eslint", "eslint/bin/eslint.js", cwd, args, {});
 };
 
-/** execute binary from node_modules */
-export const executeNode = (bin: string, cwd: string, args: string[]): Void<string> => {
-    return handleChild(bin, spawnNodeBinaryFromMonodev(bin, cwd, args));
+// mono-dev still uses ts-preview since tsc6 is needed for typedoc
+export const executeTscShim = (): Void<string> => {
+    return executePackageBin(
+        "tsgo",
+        "@typescript/native-preview/bin/tsgo",
+        process.cwd(),
+        process.argv.slice(2),
+        { exit: true },
+    );
+};
+export const executeTsc = (cwd: string, args: string[]): Void<string> => {
+    return executePackageBin("tsgo", "@typescript/native-preview/bin/tsgo", cwd, args, {});
 };
 
-const spawnNodeBinaryFromMonodev = (bin: string, cwd: string, args: string[]) => {
-    if (process.platform === "win32") {
-        bin += ".cmd";
+export const executeTsgoLintShim = (): Void<string> => {
+    return executeProgram(resolveTsgoLint(), process.cwd(), process.argv.slice(2), { exit: true });
+};
+export const executeTsgoLint = (cwd: string, args: string[]): Void<string> => {
+    let exePath: string;
+    try {
+        exePath = resolveTsgoLint();
+    } catch (e) {
+        return { err: `failed to resolve tsgolint: ${errstr(e)}` };
     }
-    const binPath = path.join(MONO_DEV_BIN_PATH, bin);
-    if (process.platform === "win32") {
-        return child_process.spawnSync(`"${binPath}"`, args, {
-            stdio: "inherit",
-            cwd,
-            shell: true,
-        });
-    } else {
-        return child_process.spawnSync(binPath, args, { cwd, stdio: "inherit" });
-    }
+    return executeProgram(exePath, cwd, args, {});
+};
+const resolveTsgoLint = (): string => {
+    // REFERENCE=oxlint-tsgolint/bin/tsgolint.js
+    const p = import.meta.resolve(
+        `@oxlint-tsgolint/${process.platform}-${process.arch}/tsgolint${process.platform === "win32" ? ".exe" : ""}`,
+    );
+    return url.fileURLToPath(p);
 };
 
-/** execute native binary on the system */
-export const executeNative = async (
+/** execute binary from mono-dev's node_modules */
+export const executePackageBin = (
+    binName: string,
+    binPath: string,
+    cwd: string,
+    args: string[],
+    {
+        exit = false,
+        isJs = true,
+    }: {
+        exit?: boolean;
+        isJs?: boolean;
+    },
+): Void<string> => {
+    const binResolved = path.join(MONO_DEV_PATH, "node_modules", binPath);
+    if (isJs) {
+        return executeProgram(process.execPath, cwd, [binResolved, ...args], { binName });
+    }
+    return executeProgram(binResolved, cwd, args, { exit, binName });
+};
+
+/** execute a program on the system (i.e. in PATH) */
+export const executeSystemProgram = async (
     bin: string,
     cwd: string,
     args: string[],
@@ -61,38 +114,56 @@ export const executeNative = async (
             }
         }
     }
-    return executeNativeRaw(bin, cwd, args);
+    return executeProgram(bin, cwd, args, {});
 };
 
-export const executeNativeRaw = async (
+const executeProgram = (
     bin: string,
     cwd: string,
     args: string[],
-): Promise<Void<string>> => {
+    {
+        exit = false,
+        binName,
+    }: {
+        exit?: boolean;
+        binName?: string;
+    },
+): Void<string> => {
+    if (!binName) {
+        binName = path.basename(bin);
+    }
     if (process.platform === "win32" && bin.endsWith(".cmd")) {
         const child = child_process.spawnSync(`"${bin}"`, args, {
             stdio: "inherit",
             cwd,
             shell: true,
         });
-        return handleChild(bin, child);
+        return handleChild(binName, child, exit);
     } else {
         const child = child_process.spawnSync(bin, args, { cwd, stdio: "inherit" });
-        return handleChild(bin, child);
+        return handleChild(binName, child, exit);
     }
 };
 
 const handleChild = (
-    bin: string,
+    binName: string,
     child: ReturnType<typeof child_process.spawnSync>,
+    exit: boolean = false,
 ): Void<string> => {
     // for some reason node doesn't throw here...
     // so we have to check the error manually
     if (child.error) {
-        return { err: `spawn failed: ${errstr(child.error)}` };
+        const message = `spawn failed: ${errstr(child.error)}`;
+        if (exit) {
+            throw new Error(message);
+        }
+        return { err: message };
     }
     if (child.status) {
-        return { err: `'${bin}' exited with status: ${child.status}` };
+        if (exit) {
+            process.exitCode = child.status;
+        }
+        return { err: `'${binName}' exited with status: ${child.status}` };
     }
     return {};
 };

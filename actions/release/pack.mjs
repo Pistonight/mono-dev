@@ -136,7 +136,9 @@ for (const pattern of filePatterns) {
     let matches;
     if (GLOB_CHARS.test(pattern)) {
         if (typeof fs.globSync !== "function") {
-            throw new Error(`Node ${process.version} does not support fs.globSync, cannot expand: ${pattern}`);
+            throw new Error(
+                `Node ${process.version} does not support fs.globSync, cannot expand: ${pattern}`,
+            );
         }
         matches = fs
             .globSync(pattern, { cwd: workspace })

@@ -28,3 +28,6 @@
 - [Highlighting Test](./highlight/index.md)
   - [Rust](./highlight/rust.md)
   - [C and CPP](./highlight/ccpp.md)
+  - [TypeScript](./highlight/typescript.md)
+  - [TSX](./highlight/tsx.md)
+  - [HTML](./highlight/html.md)

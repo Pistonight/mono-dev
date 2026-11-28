@@ -1,6 +1,6 @@
 {
     "name": "mono-dev",
-    "version": "0.4.70",
+    "version": "0.5.0",
     "description": "NPM module for mono-dev utilities",
     "private": true,
     "type": "module",
@@ -17,41 +17,44 @@
         }
     },
     "dependencies": {
-        "@babel/core": "^8.0.1",
+        "@babel/core": "^8.1.3",
         "@eslint/js": "^10.0.1",
-        "@prettier/cli": "^0.12.0",
-        "@rolldown/plugin-babel": "^0.2.3",
+        "@prettier/cli": "^0.12.5",
+        "@rolldown/plugin-babel": "^0.3.1",
         "@typescript/native-preview": "7.0.0-dev.20260707.2",
-        "@vitejs/plugin-react": "^6.1.0",
+        "@vitejs/plugin-react": "^6.3.0",
         "babel-plugin-react-compiler": "^1.0.0",
         "eslint": "^10.8.1",
         "eslint-plugin-react-compiler": "0.0.0-experimental-6cef588-20250815",
         "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-refresh": "^0.5.4",
         "globals": "^17.11.0",
-        "js-yaml": "^5.2.3",
-        "jsdom": "^30.0.1",
+        "js-yaml": "^5.5.0",
+        "jsdom": "^31.0.1",
+        "oxlint": "^1.95.0",
+        "oxlint-tsgolint": "^7.0.2008",
         "typedoc": "^0.28.20",
         "typedoc-theme-oxide": "^0.3.0",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.67.0",
-        "vite": "^8.2.2",
+        "vite": "^8.4.0",
         "vite-plugin-wasm": "^3.6.0",
-        "vitest": "^4.1.11"
+        "vitest": "^5.1.2"
     },
     "devDependencies": {
         "@types/babel__core": "^7.20.5",
-        "@types/bun": "^1.4.0",
+        "@types/bun": "^1.4.5",
         "@types/js-yaml": "^4.0.9",
         "@types/node": "^26",
         "@types/which": "^3.0.4",
-        "rolldown": "^1.2.5",
+        "rolldown": "^1.3.4",
         "which": "^7.0.0"
     },
     "bin": {
         "vite": "./bin/vite.js",
         "vitest": "./bin/vitest.js",
         "tsc": "./bin/tsc.js",
+        "tsgolint": "./bin/tsgolint.js",
         "mono": "./bin/mono.js"
     },
     "files": [
@@ -74,7 +77,9 @@
             "import": "./dist/cli/index.js",
             "types": "./dist/_dts_/src/cli/index.d.ts"
         },
+        "./shims": "./src/cli/shims.ts",
         "./eslint-config": "./src/config/configure_eslint.ts",
+        "./oxlint-config": "./src/config/configure_oxlint.ts",
         "./lib-build-config": "./src/config/configure_lib_build.ts",
         "./app-build-config": "./src/config/configure_app_build.ts",
         "./rolldown": "./src/rolldown.ts"
@@ -98,6 +103,7 @@
         "import.meta.env": {
             "VERSION": true,
             "COMMIT": true
-        }
+        },
+        "oxlint": true
     }
 }

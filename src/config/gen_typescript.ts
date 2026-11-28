@@ -54,7 +54,7 @@ export const genTypeScriptConfig = async (packageJson: PackageJson) => {
             existingTsConfigs.add(p);
             return;
         }
-        if (p.match(/\.(c|m)?tsx?$/)) {
+        if (p.match(/\.(c|m)?tsx?$/) && !p.startsWith("oxlint.config")) {
             rootFiles.push(p);
         }
     });

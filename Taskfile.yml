@@ -55,6 +55,9 @@ tasks:
     - task: website:install
     - task: website:build
 
+  dev-website:
+    - task: website:dev
+
   package:
     desc: Package the package using publish --dry-run
     cmds:
