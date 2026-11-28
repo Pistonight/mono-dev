@@ -31,7 +31,7 @@ var a = Object.create, o = Object.defineProperty, s = Object.getOwnPropertyDescr
 		n = e, r = t.join(n, "package.json");
 	}
 	return t.resolve(r);
-}, x = () => "0.5.0", S = (e, t) => t.filter((t) => C(e, t)), C = (e, t) => !!(e.dependencies && t in e.dependencies || e.devDependencies && t in e.devDependencies || e.peerDependencies && t in e.peerDependencies || e.optionalDependencies && t in e.optionalDependencies || e.bundledDependencies && t in e.bundledDependencies), w = "[mono]", T = (...e) => console.log(w, ...e), E = (...e) => console.warn("\x1B[33m[mono]", ...e, "\x1B[0m"), D = (...e) => console.error("\x1B[31m[mono]", ...e, "\x1B[0m"), O = (e) => e.split("\r").map((e) => e.trimEnd()).join("\n"), k = (e, t) => {
+}, x = () => "0.5.1", S = (e, t) => t.filter((t) => C(e, t)), C = (e, t) => !!(e.dependencies && t in e.dependencies || e.devDependencies && t in e.devDependencies || e.peerDependencies && t in e.peerDependencies || e.optionalDependencies && t in e.optionalDependencies || e.bundledDependencies && t in e.bundledDependencies), w = "[mono]", T = (...e) => console.log(w, ...e), E = (...e) => console.warn("\x1B[33m[mono]", ...e, "\x1B[0m"), D = (...e) => console.error("\x1B[31m[mono]", ...e, "\x1B[0m"), O = (e) => e.split("\r").map((e) => e.trimEnd()).join("\n"), k = (e, t) => {
 	if (typeof e == "string") return e;
 	if (!e) return `${e}`;
 	if (typeof e == "object") {
@@ -47,11 +47,11 @@ var a = Object.create, o = Object.defineProperty, s = Object.getOwnPropertyDescr
 }, A = () => B("vitest", "vitest/vitest.mjs", r.cwd(), r.argv.slice(2), { exit: !0 }), j = (e, t) => B("vitest", "vitest/vitest.mjs", e, t, {}), M = () => B("vite", "vite/bin/vite.js", r.cwd(), r.argv.slice(2), { exit: !0 }), N = (e, t) => B("vite", "vite/bin/vite.js", e, t, {}), P = (e, t) => B("oxlint", "oxlint/bin/oxlint", e, t, {}), F = (e, t) => B("eslint", "eslint/bin/eslint.js", e, t, {}), I = () => B("tsgo", "@typescript/native-preview/bin/tsgo", r.cwd(), r.argv.slice(2), { exit: !0 }), L = (e, t) => B("tsgo", "@typescript/native-preview/bin/tsgo", e, t, {}), R = () => H(z(), r.cwd(), r.argv.slice(2), { exit: !0 }), z = () => {
 	let e = import.meta.resolve(`@oxlint-tsgolint/${r.platform}-${r.arch}/tsgolint${r.platform === "win32" ? ".exe" : ""}`);
 	return n.fileURLToPath(e);
-}, B = (e, n, i, a, { exit: o = !1, isJs: s = !0 }) => {
-	let c = t.join(v, "node_modules", n);
-	return s ? H(r.execPath, i, [c, ...a], { binName: e }) : H(c, i, a, {
-		exit: o,
-		binName: e
+}, B = (n, i, a, o, { exit: s = !1, isJs: c = !0 }) => {
+	let l = t.resolve(v, "..", i);
+	return e.existsSync(l) || (l = t.join(v, "node_modules", i)), c ? H(r.execPath, a, [l, ...o], { binName: n }) : H(l, a, o, {
+		exit: s,
+		binName: n
 	});
 }, V = async (t, n, i) => {
 	let a = t;

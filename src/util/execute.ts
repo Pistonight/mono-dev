@@ -78,7 +78,11 @@ export const executePackageBin = (
         isJs?: boolean;
     },
 ): Void<string> => {
-    const binResolved = path.join(MONO_DEV_PATH, "node_modules", binPath);
+    // try the pnpm install first since that's what the downstream projects use
+    let binResolved = path.resolve(MONO_DEV_PATH, "..", binPath);
+    if (!fs.existsSync(binResolved)) {
+        binResolved = path.join(MONO_DEV_PATH, "node_modules", binPath);
+    }
     if (isJs) {
         return executeProgram(process.execPath, cwd, [binResolved, ...args], { binName });
     }
