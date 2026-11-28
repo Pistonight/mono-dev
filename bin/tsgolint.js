@@ -1,4 +1,4 @@
-import { executeShim } from "../dist/cli/index.js";
+import { executeTsgoLintShim } from "../dist/cli/shims.js";
 // oxlint need to find tsgolint as the type-aware backend, so we export
 // a shim
-executeShim("tsgolint");
+executeTsgoLintShim();

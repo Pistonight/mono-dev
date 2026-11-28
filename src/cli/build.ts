@@ -9,7 +9,6 @@ import {
 } from "#config";
 import {
     DTS,
-    executeNode,
     getProjectLocations,
     normalizeLineEnds,
     type PackageJson,
@@ -19,6 +18,8 @@ import {
     logError,
     logInfo,
     logWarn,
+    executeVite,
+    executeTsc,
 } from "#util";
 import { parseExports } from "#project";
 
@@ -74,8 +75,8 @@ export const runBuild = async (): Promise<number> => {
     }
 
     const viteResult = viteConfigPath
-        ? executeNode("vite", rootDir, ["build", "--config", viteConfigPath])
-        : executeNode("vite", rootDir, ["build"]);
+        ? executeVite(rootDir, ["build", "--config", viteConfigPath])
+        : executeVite(rootDir, ["build"]);
     if ("err" in viteResult) {
         logError("bundle with vite failed: " + viteResult.err);
         return 21;
@@ -85,12 +86,7 @@ export const runBuild = async (): Promise<number> => {
         logWarn("skipping dts since nodts is true");
     } else {
         const dtsStartTime = Date.now();
-        // typedoc still needs typescript 6 API so we need to install
-        // the native preview package and use tsgo explicitly
-        // (if we install both typescript versions then both will be called
-        // tsc and we don't know what to do)
-        const tscBin = "tsgo";
-        const tscResult = executeNode(tscBin, rootDir, ["-p", tsconfigModifiedPath]);
+        const tscResult = executeTsc(rootDir, ["-p", tsconfigModifiedPath]);
         if ("err" in tscResult) {
             logError("dts generation with tsc failed: " + tscResult.err);
             return 31;

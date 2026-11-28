@@ -1,6 +1,6 @@
 {
     "name": "mono-dev",
-    "version": "0.5.1",
+    "version": "0.5.0",
     "description": "NPM module for mono-dev utilities",
     "private": true,
     "type": "module",
@@ -77,6 +77,7 @@
             "import": "./dist/cli/index.js",
             "types": "./dist/_dts_/src/cli/index.d.ts"
         },
+        "./shims": "./src/cli/shims.ts",
         "./eslint-config": "./src/config/configure_eslint.ts",
         "./oxlint-config": "./src/config/configure_oxlint.ts",
         "./lib-build-config": "./src/config/configure_lib_build.ts",

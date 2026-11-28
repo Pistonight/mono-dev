@@ -6,7 +6,7 @@ import {
     getProjectLocations,
     normalizeLineEnds,
     type PackageJson,
-    executeNative,
+    executeSystemProgram,
     SRC,
     DIST,
     logError,
@@ -24,7 +24,7 @@ export const runPublish = async (args: string[]): Promise<number> => {
     }
     const tempTar = path.join(cacheDir, "pnpm-pack.temp.tgz");
 
-    const r = await executeNative("pnpm", rootDir, ["pack", "--out", tempTar]);
+    const r = await executeSystemProgram("pnpm", rootDir, ["pack", "--out", tempTar]);
     if (r.err) {
         logError("pnpm pack failed!");
         return 81;
@@ -39,7 +39,10 @@ export const runPublish = async (args: string[]): Promise<number> => {
         });
     }
     fs.mkdirSync(tempDir, { recursive: true });
-    const tarXResult = await executeNative("tar", tempDir, ["-xzf", "../pnpm-pack.temp.tgz"]);
+    const tarXResult = await executeSystemProgram("tar", tempDir, [
+        "-xzf",
+        "../pnpm-pack.temp.tgz",
+    ]);
     if (tarXResult.err) {
         logError("tgz extract failed!");
         return 91;
@@ -153,7 +156,7 @@ export const runPublish = async (args: string[]): Promise<number> => {
     });
 
     const outTar = path.join(cacheDir, "pnpm-packed.tgz");
-    const tarCResult = await executeNative("tar", cacheDir, [
+    const tarCResult = await executeSystemProgram("tar", cacheDir, [
         "-czf",
         "pnpm-packed.tgz",
         "-C",
@@ -176,7 +179,7 @@ export const runPublish = async (args: string[]): Promise<number> => {
         return 1;
     }
 
-    const publishResult = await executeNative("pnpm", rootDir, [
+    const publishResult = await executeSystemProgram("pnpm", rootDir, [
         "publish",
         outTar,
         "--access",

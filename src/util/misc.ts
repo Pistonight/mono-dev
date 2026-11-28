@@ -112,7 +112,6 @@ const DIRNAME = import.meta.dirname;
 // compute dynamically based on if we are being executed from src or dist
 export const MONO_DEV_PATH =
     path.basename(DIRNAME) === "dist" ? path.dirname(DIRNAME) : path.dirname(path.dirname(DIRNAME));
-export const MONO_DEV_BIN_PATH = path.join(MONO_DEV_PATH, "node_modules", ".bin");
 
 export const getProjectLocations = (): ProjectLocation => {
     const packageJsonPath = getProjectPackageJsonPath();

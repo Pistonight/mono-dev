@@ -11,7 +11,9 @@ import {
     genTypeScriptConfig,
 } from "#config";
 import {
-    executeNode,
+    executeESLint,
+    executeOxlint,
+    executeTsc,
     getProjectLocations,
     logError,
     logInfo,
@@ -89,12 +91,7 @@ export const runCheck = async (args: string[]): Promise<number> => {
 
 const runTypeck = (rootDir: string): boolean => {
     const tscStartTime = Date.now();
-    // typedoc still needs typescript 6 API so we need to install
-    // the native preview package and use tsgo explicitly
-    // (if we install both typescript versions then both will be called
-    // tsc and we don't know what to do)
-    const bin = "tsgo";
-    const tscResult = executeNode(bin, rootDir, ["--build", "--pretty"]);
+    const tscResult = executeTsc(rootDir, ["--build", "--pretty"]);
     if ("err" in tscResult) {
         logError("typeck failed!");
         return false;
@@ -118,7 +115,7 @@ const runEslint = (rootDir: string, cacheDir: string, fix: boolean): boolean => 
         args.push("--fix");
     }
     const eslintStartTime = Date.now();
-    const eslintResult = executeNode("eslint", rootDir, args);
+    const eslintResult = executeESLint(rootDir, args);
     if ("err" in eslintResult) {
         logError("eslint failed!");
         return false;
@@ -135,13 +132,13 @@ const runOxlint = (rootDir: string, fix: boolean): boolean => {
         args.push("--fix");
     }
     const oxlintStartTime = Date.now();
-    const oxlintResult = executeNode("oxlint", rootDir, args);
+    const oxlintResult = executeOxlint(rootDir, args);
     if ("err" in oxlintResult) {
         logError("oxlint failed!");
         return false;
     }
-    const eslintTime = Math.floor(Date.now() - oxlintStartTime);
-    logInfo(`oxlint passed (${eslintTime}ms)`);
+    const oxlintTime = Math.floor(Date.now() - oxlintStartTime);
+    logInfo(`oxlint passed (${oxlintTime}ms)`);
     return true;
 };
 

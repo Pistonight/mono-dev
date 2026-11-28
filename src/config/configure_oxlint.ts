@@ -110,10 +110,12 @@ export const configure = () => {
 
             // additional experimental strict rules
             "typescript/no-unsafe-argument": "error",
-            "typescript/no-unsafe-call": "error",
-            "typescript/no-unsafe-class-instance-assignment": "error",
+            // "typescript/no-unsafe-class-instance-assignment": "error",
             "typescript/no-unsafe-return": "error",
             "typescript/no-unsafe-unary-minus": "error",
+            // this makes the first code action of undefined variables the disable
+            // rather than import which is a little bit annoying
+            // "typescript/no-unsafe-call": "error",
 
             ...(isLib
                 ? {
