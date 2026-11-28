@@ -1,3 +1,4 @@
+/** called by vite to setup lib-build config */
 import path from "node:path";
 import fs from "node:fs";
 

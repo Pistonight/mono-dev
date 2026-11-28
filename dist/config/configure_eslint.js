@@ -1,15 +1,16 @@
-import { d as e, f as t } from "../plugins.js";
-import { n } from "../project.js";
-import r from "node:fs";
-import i from "node:path";
-import { defineConfig as a, globalIgnores as o } from "eslint/config";
-import s from "@eslint/js";
-import c from "globals";
-import l from "eslint-plugin-react-hooks";
-import u from "eslint-plugin-react-refresh";
-import d from "eslint-plugin-react-compiler";
-import f from "typescript-eslint";
-//#region src/plugins/eslint_monodev.ts
+import e from "node:path";
+import t from "node:fs";
+import { defineConfig as n, globalIgnores as r } from "eslint/config";
+import i from "@eslint/js";
+import a from "globals";
+import o from "eslint-plugin-react-hooks";
+import s from "eslint-plugin-react-refresh";
+import c from "eslint-plugin-react-compiler";
+import l from "typescript-eslint";
+import "../plugins.js";
+import { v as u, y as d } from "../util.js";
+import { n as f } from "../project.js";
+// src/plugins/eslint_monodev.ts
 var p = { rules: {
 	"no-keyof-typeof-alias": {
 		meta: {
@@ -48,28 +49,28 @@ var p = { rules: {
 		}
 	}
 } }, m = () => {
-	let n = e(), m = i.dirname(n), v = JSON.parse(r.readFileSync(n, "utf-8")), y = t(v, "react"), b = (v["pistonight/mono-dev"] || {}).lib !== !1;
-	return g(a(o(_(v, m)), {
+	let f = u(), m = e.dirname(f), v = JSON.parse(t.readFileSync(f, "utf-8")), y = d(v, "react"), b = (v["pistonight/mono-dev"] || {}).lib !== !1;
+	return g(n(r(_(v, m)), {
 		extends: [
-			s.configs.recommended,
-			...f.configs.strict,
+			i.configs.recommended,
+			...l.configs.strict,
 			...y ? [
-				l.configs.flat.recommended,
-				u.configs.vite,
-				d.configs.recommended
+				o.configs.flat.recommended,
+				s.configs.vite,
+				c.configs.recommended
 			] : []
 		],
 		files: ["**/*.{ts,mts,cts,tsx}"],
 		languageOptions: {
 			ecmaVersion: 2020,
-			globals: c.browser,
+			globals: a.browser,
 			parserOptions: {
 				projectService: !0,
 				tsconfigRootDir: m
 			}
 		},
-		settings: { ...y ? { react: { version: "19" } } : {} },
-		plugins: { ...b ? { "monodev-eslint": p } : {} },
+		settings: y ? { react: { version: "19" } } : {},
+		plugins: b ? { "monodev-eslint": p } : {},
 		rules: {
 			...y ? { "react-refresh/only-export-components": ["warn", { allowConstantExport: !0 }] } : {},
 			"no-unused-vars": "off",
@@ -100,18 +101,17 @@ var p = { rules: {
 		}
 	}
 	return e;
-}, _ = (e, t) => {
-	let i = ["./eslint.config.js"];
-	for (let e of r.readdirSync(t)) try {
-		if (r.statSync(`${t}/${e}`).isDirectory()) try {
-			r.statSync(`${t}/${e}/env.d.ts`);
+}, _ = (e, n) => {
+	let r = ["./eslint.config.js"];
+	for (let e of t.readdirSync(n)) try {
+		if (t.statSync(`${n}/${e}`).isDirectory()) try {
+			t.statSync(`${n}/${e}/env.d.ts`);
 		} catch {
-			i.push("./" + e);
+			r.push("./" + e);
 		}
 	} catch {}
-	let a = n(e, t);
-	for (let e of a) e.includes("tsconfig") || e.includes("eslint.config.js") || e.startsWith("!") || (e.startsWith("/") ? i.push(`.${e}`) : i.push(`**/${e}`));
-	return i;
+	let i = f(e, n);
+	for (let e of i) e.includes("tsconfig") || e.includes("eslint.config.js") || e.startsWith("!") || (e.startsWith("/") ? r.push(`.${e}`) : r.push(`**/${e}`));
+	return r;
 };
-//#endregion
 export { m as configure, g as overrideEslintConfig };

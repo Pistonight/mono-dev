@@ -1,3 +1,4 @@
+/** called by eslint to setup config */
 import path from "node:path";
 import fs from "node:fs";
 
@@ -43,16 +44,12 @@ export const configure = () => {
                 tsconfigRootDir: rootDir,
             },
         },
-        settings: {
-            ...(enableReact
-                ? {
-                      react: { version: "19" },
-                  }
-                : {}),
-        },
-        plugins: {
-            ...(isLib ? { "monodev-eslint": MonodevEslintPlugin } : {}),
-        },
+        settings: enableReact
+            ? {
+                  react: { version: "19" },
+              }
+            : {},
+        plugins: isLib ? { "monodev-eslint": MonodevEslintPlugin } : {},
         rules: {
             ...(enableReact
                 ? {
@@ -106,7 +103,12 @@ const getDefaultOverrides = (): EslintOverrides => {
                 argsIgnorePattern: "^_",
             },
         ],
-        "@typescript-eslint/restrict-template-expressions": ["warn", { allowNumber: true }],
+        "@typescript-eslint/restrict-template-expressions": [
+            "warn",
+            {
+                allowNumber: true,
+            },
+        ],
         // we have TypeScript
         "react/prop-types": "off",
     };
@@ -121,6 +123,7 @@ export const overrideEslintConfig = <T extends keyof EslintConfigPartSelector>(
 ): EslintConfigPartSelector[T] => {
     if (Array.isArray(configs)) {
         for (const config of configs) {
+            // oxlint-disable-next-line typescript/no-unsafe-argument
             overrideEslintConfig(config, overrides);
         }
     } else {

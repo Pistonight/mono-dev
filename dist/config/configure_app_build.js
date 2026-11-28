@@ -1,53 +1,53 @@
-import { c as e, d as t, h as n, m as r } from "../plugins.js";
-import { a as i, i as a, n as o, r as s, t as c } from "../gen_vite.js";
-import l from "node:fs";
-import u from "node:path";
-import { defineConfig as d } from "vite";
-//#region src/config/configure_app_build.ts
-var f = async (e) => {
+import e from "node:fs";
+import t from "node:path";
+import { defineConfig as n } from "vite";
+import { S as r, d as i, h as a, v as o, x as s } from "../util.js";
+import { a as c, i as l, n as u, r as d, t as f } from "../gen_vite.js";
+// src/config/configure_app_build.ts
+var p = async (e) => {
 	let t = await e;
-	return d(typeof t == "function" ? async (e) => p(e, await t(e)) : async (e) => p(e, t));
-}, p = (u, d) => {
-	let f = t(), p = JSON.parse(l.readFileSync(f, "utf-8")), h = p["pistonight/mono-dev"] || {};
-	if (r("injecting app-build configuration to vite"), d.plugins ? d.plugins.push(...a(p)) : d.plugins = a(p), d.define = d.define ? {
-		...s(p, f),
-		...d.define
-	} : s(p, f), "worker" in h) {
-		d.worker ||= {};
-		let e = d.worker.plugins;
-		d.worker.plugins = () => {
+	return n(typeof t == "function" ? async (e) => m(e, await t(e)) : async (e) => m(e, t));
+}, m = (t, n) => {
+	let i = o(), p = JSON.parse(e.readFileSync(i, "utf-8")), m = p["pistonight/mono-dev"] || {};
+	if (s("injecting app-build configuration to vite"), n.plugins ? n.plugins.push(...l(p)) : n.plugins = l(p), n.define = n.define ? {
+		...d(p, i),
+		...n.define
+	} : d(p, i), "worker" in m) {
+		n.worker ||= {};
+		let e = n.worker.plugins;
+		n.worker.plugins = () => {
 			let t = e ? e() : [];
-			return t.push(...a(p)), t;
-		}, h.worker !== "default" && (d.worker.format = h.worker);
+			return t.push(...l(p)), t;
+		}, m.worker !== "default" && (n.worker.format = m.worker);
 	}
-	d.resolve ||= {}, d.resolve.dedupe || (d.resolve.dedupe = []);
-	for (let t of e(p, c)) d.resolve.dedupe.push(t);
-	if (o(d, h), h.https && u.command === "serve" && !process.env.VITEST) {
-		d.server ||= {};
-		let e = m();
+	n.resolve ||= {}, n.resolve.dedupe || (n.resolve.dedupe = []);
+	for (let e of a(p, f)) n.resolve.dedupe.push(e);
+	if (u(n, m), m.https && t.command === "serve" && !process.env.VITEST) {
+		n.server ||= {};
+		let e = h();
 		if (e) {
-			d.server.https || (d.server.https = {});
-			let { key: t, cert: r, hostname: i } = e;
-			d.server.https.key = t, d.server.https.cert = r, i && d.server.host !== i && (n("overriding server.host to " + i), d.server.host = i), d.server.hmr !== !1 && ((!d.server.hmr || typeof d.server.hmr == "boolean") && (d.server.hmr = {}), i && d.server.hmr.host !== i && (n("overriding server.hmr.host to " + i), d.server.hmr.host = i), d.server.hmr.protocol = "wss");
+			n.server.https || (n.server.https = {});
+			let { key: t, cert: i, hostname: a } = e;
+			n.server.https.key = t, n.server.https.cert = i, a && n.server.host !== a && (r("overriding server.host to " + a), n.server.host = a), n.server.hmr !== !1 && (n.server.hmr && typeof n.server.hmr != "boolean" || (n.server.hmr = {}), a && n.server.hmr.host !== a && (r("overriding server.hmr.host to " + a), n.server.hmr.host = a), n.server.hmr.protocol = "wss");
 		}
 	}
-	return i(d, h), d;
-}, m = () => {
-	let e = (e) => {
+	return c(n, m), n;
+}, h = () => {
+	let n = (n) => {
 		try {
-			let t = u.join(e, ".cert", "cert.key"), i = u.join(e, ".cert", "cert.pem");
-			if (!l.existsSync(t) || !l.existsSync(i)) return;
-			let a = "";
+			let a = t.join(n, ".cert", "cert.key"), o = t.join(n, ".cert", "cert.pem");
+			if (!e.existsSync(a) || !e.existsSync(o)) return;
+			let c = "";
 			try {
-				let e = l.readFileSync(i, "utf-8");
-				for (let t of e.split("\n")) {
-					let e = t.trim();
-					if (e.toLowerCase().startsWith("subject=")) {
-						let t = e.substring(8);
-						for (let e of t.split(",")) {
-							let [t, n] = e.split("=");
-							if (t.trim().toLowerCase() === "cn") {
-								a = n.trim();
+				let t = e.readFileSync(o, "utf-8");
+				for (let e of t.split("\n")) {
+					let t = e.trim();
+					if (t.toLowerCase().startsWith("subject=")) {
+						let e = t.substring(8);
+						for (let t of e.split(",")) {
+							let [e, n] = t.split("=");
+							if (e.trim().toLowerCase() === "cn") {
+								c = n.trim();
 								break;
 							}
 						}
@@ -55,17 +55,16 @@ var f = async (e) => {
 					}
 				}
 			} catch (e) {
-				n(`failed to read cert.pem: ${e}`);
+				r(`failed to read cert.pem: ${i(e)}`);
 			}
-			return r(`using HTTPS key and cert from "${e}"`), {
-				key: t,
-				cert: i,
-				hostname: a
+			return s(`using HTTPS key and cert from "${n}"`), {
+				key: a,
+				cert: o,
+				hostname: c
 			};
 		} catch {}
-	}, t = e(".");
-	if (t || (t = e(".."), t) || (t = e("../.."), t)) return t;
-	n("HTTPS key and cert not found, not using HTTPS.");
+	}, a = n(".");
+	if (a || (a = n(".."), a) || (a = n("../.."), a)) return a;
+	r("HTTPS key and cert not found, not using HTTPS.");
 };
-//#endregion
-export { f as configure };
+export { p as configure };

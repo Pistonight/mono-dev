@@ -1,12 +1,13 @@
-import { f as e, h as t, m as n, p as r, t as i } from "./plugins.js";
-import a from "node:fs";
-import o from "node:path";
-import s from "node:child_process";
-import c, { reactCompilerPreset as l } from "@vitejs/plugin-react";
-import u from "@rolldown/plugin-babel";
-import d from "babel-plugin-react-compiler";
-import f from "vite-plugin-wasm";
-//#region src/config/gen_vite.ts
+import e from "node:path";
+import t from "node:fs";
+import n from "node:child_process";
+import r, { reactCompilerPreset as i } from "@vitejs/plugin-react";
+import a from "@rolldown/plugin-babel";
+import o from "babel-plugin-react-compiler";
+import s from "vite-plugin-wasm";
+import { t as c } from "./plugins.js";
+import { S as l, b as u, x as d, y as f } from "./util.js";
+// src/config/gen_vite.ts
 var p = 4096, m = [/@fluentui\/react-/], h = [
 	"react",
 	"react-dom",
@@ -15,53 +16,52 @@ var p = 4096, m = [/@fluentui\/react-/], h = [
 	"react-i18next",
 	"@pistonite/pure",
 	"@pistonite/workex"
-], g = (e, t) => {
-	if (a.existsSync(o.join(t, "vite.config.ts")) || a.existsSync(o.join(t, "vite.config.js"))) return;
-	let n = o.join(e, "vite-gen.config.js");
-	return a.writeFileSync(n, "import { configure } from \"mono-dev/lib-build-config\"; export default configure({});"), n;
-}, _ = (t) => {
-	let n = [];
-	if (n.push(i()), e(t, "react")) {
-		n.push(c());
-		let e = l();
-		e.preset = () => ({ plugins: [[d, {}]] }), n.push(u({ presets: [e] }));
+], g = (n, r) => {
+	if (t.existsSync(e.join(r, "vite.config.ts")) || t.existsSync(e.join(r, "vite.config.js"))) return;
+	let i = e.join(n, "vite-gen.config.js");
+	return t.writeFileSync(i, "import { configure } from \"mono-dev/lib-build-config\"; export default configure({});"), i;
+}, _ = (e) => {
+	let t = [];
+	if (t.push(c()), f(e, "react")) {
+		t.push(r());
+		let e = i();
+		e.preset = () => ({ plugins: [[o, {}]] }), t.push(a({ presets: [e] }));
 	}
-	return t["pistonight/mono-dev"]?.wasm && n.push(f()), n;
-}, v = (e, t) => {
-	let i = e["pistonight/mono-dev"]?.["import.meta.env"] || {}, c = { "import.meta.vitest": "undefined" };
-	if (i.VERSION) {
-		if (typeof i.VERSION == "string") {
-			let e = o.resolve(o.dirname(t), i.VERSION), s;
+	return e["pistonight/mono-dev"]?.wasm && t.push(s()), t;
+}, v = (r, i) => {
+	let a = r["pistonight/mono-dev"]?.["import.meta.env"] || {}, o = { "import.meta.vitest": "undefined" };
+	if (a.VERSION) {
+		if (typeof a.VERSION == "string") {
+			let n = e.resolve(e.dirname(i), a.VERSION), r;
 			try {
-				s = a.readFileSync(e, "utf-8");
+				r = t.readFileSync(n, "utf-8");
 			} catch {
-				r(`failed to resolve file for import.meta.env.VERSION: ${e}`), process.exit(1);
+				u(`failed to resolve file for import.meta.env.VERSION: ${n}`), process.exit(1);
 			}
-			let l;
+			let s;
 			try {
-				l = JSON.parse(s);
+				s = JSON.parse(r);
 			} catch {
-				r(`failed to parse file for import.meta.env.VERSION: ${e}`), process.exit(1);
+				u(`failed to parse file for import.meta.env.VERSION: ${n}`), process.exit(1);
 			}
-			let u = String(l.version);
-			n("import.meta.env.VERSION: " + u), c["import.meta.env.VERSION"] = JSON.stringify(u);
+			let c = String(s.version);
+			d("import.meta.env.VERSION: " + c), o["import.meta.env.VERSION"] = JSON.stringify(c);
 		} else {
-			let t = String(e.version);
-			n("import.meta.env.VERSION: " + t), c["import.meta.env.VERSION"] = JSON.stringify(t);
+			let e = String(r.version);
+			d("import.meta.env.VERSION: " + e), o["import.meta.env.VERSION"] = JSON.stringify(e);
 		}
 	}
-	if (i.COMMIT) {
-		let e = s.spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).stdout.trim();
-		n("import.meta.env.COMMIT: " + e), c["import.meta.env.COMMIT"] = JSON.stringify(e);
+	if (a.COMMIT) {
+		let e = n.spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).stdout.trim();
+		d("import.meta.env.COMMIT: " + e), o["import.meta.env.COMMIT"] = JSON.stringify(e);
 	}
-	return c;
-}, y = (e, n) => {
-	let r = "sourcemap" in n ? n.sourcemap : !0;
-	return e.build ||= {}, "sourcemap" in e.build ? "sourcemap" in n && (t("build.sourcemap is specified in both mono-dev and vite, consider removing one of them"), t("using build.sourcemap as specified in vite config")) : e.build.sourcemap = r, e.build.chunkSizeWarningLimit || (e.build.chunkSizeWarningLimit = p), e.build;
-}, b = (e, n) => {
+	return o;
+}, y = (e, t) => {
+	let n = "sourcemap" in t ? t.sourcemap : !0;
+	return e.build ||= {}, "sourcemap" in e.build ? "sourcemap" in t && (l("build.sourcemap is specified in both mono-dev and vite, consider removing one of them"), l("using build.sourcemap as specified in vite config")) : e.build.sourcemap = n, e.build.chunkSizeWarningLimit || (e.build.chunkSizeWarningLimit = p), e.build;
+}, b = (e, t) => {
 	e.test ||= {};
-	let r = "src/**/*.{ts,mts,cts,tsx}";
-	return e.test.includeSource ? e.test.includeSource.push(r) : e.test.includeSource = [r], e.test.server || (e.test.server = {}), e.test.server.deps || (e.test.server.deps = {}), e.test.server.deps.inline !== !0 && (e.test.server.deps.inline ? e.test.server.deps.inline.push(...m) : e.test.server.deps.inline = m), n.jsdom && (e.test.environment ? (t("test.environment is specified in vite and jsdom is specified in mono-dev, consider removing one of them"), t("using test.environment as specified in vite config")) : e.test.environment = "jsdom"), e.test;
+	let n = "src/**/*.{ts,mts,cts,tsx}";
+	return e.test.includeSource ? e.test.includeSource.push(n) : e.test.includeSource = [n], e.test.server || (e.test.server = {}), e.test.server.deps || (e.test.server.deps = {}), e.test.server.deps.inline !== !0 && (e.test.server.deps.inline ? e.test.server.deps.inline.push(...m) : e.test.server.deps.inline = m), t.jsdom && (e.test.environment ? (l("test.environment is specified in vite and jsdom is specified in mono-dev, consider removing one of them"), l("using test.environment as specified in vite config")) : e.test.environment = "jsdom"), e.test;
 };
-//#endregion
 export { b as a, _ as i, y as n, g as o, v as r, h as t };

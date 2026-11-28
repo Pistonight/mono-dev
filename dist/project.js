@@ -1,8 +1,8 @@
-import { a as e, g as t, h as n, m as r, o as i, p as a } from "./plugins.js";
-import o from "node:fs";
-import s from "node:path";
+import e from "node:path";
+import t from "node:fs";
+import { C as n, S as r, b as i, f as a, p as o, x as s } from "./util.js";
 import c from "node:fs/promises";
-//#region src/util/json.ts
+// src/util/json.ts
 var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 	if (e == null) return "null";
 	switch (typeof e) {
@@ -34,14 +34,14 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 		s !== void 0 && (a && (r += ",\n"), a = !0, r += i, r += " ".repeat(l), r += JSON.stringify(n[o]), r += ": ", r += s);
 	}
 	return r += "\n", r += i, r += "}", r;
-}, f = (t, c, l = !1) => {
+}, f = (n, c, l = !1) => {
 	if (!c.exports) return { val: { exports: [] } };
 	if (typeof c.exports == "string") return { err: "'exports' must be the object form in order for types to be respected" };
 	if (c.types) return { err: "'types' field must not be specified in package.json; use exports.<entry>.types" };
 	let u = c.exports, d = new Set(c["pistonight/mono-dev"]?.nocompile || []), f = c["pistonight/mono-dev"]?.compile || {}, p = "./src/", m = [];
 	for (let c in u) {
 		if (d.has(c)) {
-			l && n(`skipping nocompile export '${c}'`);
+			l && r(`skipping nocompile export '${c}'`);
 			continue;
 		}
 		let h = c;
@@ -52,41 +52,41 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 		}
 		let g = u[c];
 		if (typeof g != "string") {
-			let n = g.import;
-			if (!n) return { err: `object-type 'exports' must be have an 'import' (for entry point '${c}')` };
-			if (!n.startsWith("./dist/") || !n.endsWith(".js")) return { err: `object-type 'exports' .import must start with ./${e}/ and end with .js (for entry point '${c}')` };
-			let a = "./" + e + "/" + i + "/src" + n.substring(e.length + 2, n.length - 3) + ".d.ts", u = g.types;
-			if (u !== a) return { err: `object-type 'exports' .import=${n} must be have .types=${a} (for entry point '${c}')` };
+			let r = g.import;
+			if (!r) return { err: `object-type 'exports' must be have an 'import' (for entry point '${c}')` };
+			if (!r.startsWith("./dist/") || !r.endsWith(".js")) return { err: `object-type 'exports' .import must start with ./${a}/ and end with .js (for entry point '${c}')` };
+			let i = "./" + a + "/" + o + "/src" + r.substring(a.length + 2, r.length - 3) + ".d.ts", u = g.types;
+			if (u !== i) return { err: `object-type 'exports' .import=${r} must be have .types=${i} (for entry point '${c}')` };
 			let d = f[c];
 			if (!d) return { err: `object-type 'exports' must have the source specified in mono-dev 'compile' option (for entry point '${c}')` };
-			let p = s.join(t, d);
-			if (!o.existsSync(p)) return { err: `couldn't find extra compile source ${d} (for entry point '${c}')` };
-			l && r(`configured compile entry "${c}": ${d}`), m.push({
+			let p = e.join(n, d);
+			if (!t.existsSync(p)) return { err: `couldn't find extra compile source ${d} (for entry point '${c}')` };
+			l && s(`configured compile entry "${c}": ${d}`), m.push({
 				entryName: h,
 				sourcePathAbs: p,
-				distPathRel: n.substring(e.length + 3),
-				distDtsPathRel: u.substring(e.length + 3)
+				distPathRel: r.substring(a.length + 3),
+				distDtsPathRel: u.substring(a.length + 3)
 			});
 			continue;
 		}
 		if (c.includes(" ")) return { err: `entry name must not contain space: '${c}'` };
 		if (c === "index") return { err: "entry name must not be \"index\", use \".\" instead" };
-		if (c === "_dts_") return { err: `entry name must not be "${i}"` };
+		if (c === "_dts_") return { err: `entry name must not be "${o}"` };
 		if (g.endsWith(".d.ts")) {
-			l && n(`skipping raw .d.ts export '${c}'`);
+			l && r(`skipping raw .d.ts export '${c}'`);
 			continue;
 		}
 		if (!g.match(/\.(c|m)?tsx?$/)) {
-			l && n(`skipping non-typescript export '${c}'`);
+			l && r(`skipping non-typescript export '${c}'`);
 			continue;
 		}
 		if (!g.startsWith(p)) return { err: `compiled export path must start with '${p}' (for entry point '${c}')` };
-		let _ = g.substring(6), v = s.join(t, g);
-		if (!o.existsSync(v)) return { err: `couldn't find compiled export source ${g} (for entry point '${c}')` };
-		l && r(`auto-configured entry "${c}": ${g}`);
+		let _ = g.substring(6), v = e.join(n, g);
+		if (!t.existsSync(v)) return { err: `couldn't find compiled export source ${g} (for entry point '${c}')` };
+		l && s(`auto-configured entry "${c}": ${g}`);
 		let y = _.lastIndexOf(".");
-		y === -1 && (a("unexpected: failed to get inSrcPath extension"), process.exit(1));
-		let b = _.substring(0, y) + ".js", x = i + "/src/" + _.substring(0, y) + ".d.ts";
+		y === -1 && (i("unexpected: failed to get inSrcPath extension"), process.exit(1));
+		let b = _.substring(0, y) + ".js", x = o + "/src/" + _.substring(0, y) + ".d.ts";
 		m.push({
 			entryName: h,
 			sourcePathAbs: v,
@@ -95,72 +95,72 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 		});
 	}
 	return m.length ? { val: { exports: m } } : { val: { exports: [] } };
-}, p = (e, t) => {
-	let n;
+}, p = (n, r) => {
+	let i;
 	try {
-		n = o.readFileSync(s.join(t, ".gitignore"), "utf-8").split("\n").map((e) => e.trim()).filter(Boolean);
+		i = t.readFileSync(e.join(r, ".gitignore"), "utf-8").split("\n").map((e) => e.trim()).filter(Boolean);
 	} catch {
-		n = [];
+		i = [];
 	}
-	let r = e["pistonight/mono-dev"]?.nocheck;
-	return r && n.push(...r), n;
-}, m = async (e, t) => {
-	let n = e["pistonight/mono-dev"] || {};
-	if ("importmap" in n && n.importmap === !1) return {};
-	let r = await h(s.dirname(s.resolve(t)));
-	return r.err ? r : await g(r.val, e, t);
-}, h = async (e) => {
-	let t = [], n = s.join(e, "src"), r = (e) => e.replace(/[\\/]+$/, "");
+	let a = n["pistonight/mono-dev"]?.nocheck;
+	return a && i.push(...a), i;
+}, m = async (t, n) => {
+	let r = t["pistonight/mono-dev"] || {};
+	if ("importmap" in r && r.importmap === !1) return {};
+	let i = await h(e.dirname(e.resolve(n)));
+	return i.err ? i : await g(i.val, t, n);
+}, h = async (n) => {
+	let r = [], i = e.join(n, "src"), a = (e) => e.replace(/[\\/]+$/, "");
 	try {
-		let e = await c.readdir(n);
-		for (let i of e) {
-			let e = `${n}/${i}`;
-			o.statSync(e).isDirectory() && t.push([r(e), r(`src/${i}`)]);
+		let e = await c.readdir(i);
+		for (let n of e) {
+			let e = `${i}/${n}`;
+			t.statSync(e).isDirectory() && r.push([a(e), a(`src/${n}`)]);
 		}
 	} catch {}
-	let i = {}, a = /* @__PURE__ */ RegExp("^src/");
-	for (; t.length;) {
-		let e = t.pop();
+	let o = {}, s = /* @__PURE__ */ RegExp("^src/");
+	for (; r.length;) {
+		let e = r.pop();
 		if (!e) break;
-		let [n, s] = e;
+		let [n, i] = e;
 		try {
 			let e = await c.readdir(n), l = [];
-			for (let t of e) {
-				let e = `${n}/${t}`;
-				if (t.match(/index\.(c|m)?tsx?$/)) {
-					i[s.replace(a, "#")] = `./${s}/${t}`, l = [];
+			for (let r of e) {
+				let e = `${n}/${r}`;
+				if (r.match(/index\.(c|m)?tsx?$/)) {
+					o[i.replace(s, "#")] = `./${i}/${r}`, l = [];
 					break;
 				}
-				o.statSync(e).isDirectory() && l.push([r(e), r(`${s}/${t}`)]);
+				t.statSync(e).isDirectory() && l.push([a(e), a(`${i}/${r}`)]);
 			}
-			t.push(...l);
+			r.push(...l);
 		} catch {}
 	}
-	return { val: i };
-}, g = async (e, n, i) => {
-	let a = d(e, 4);
-	if (n.imports && d(n.imports, 4) === a) return r("subpath import mapping is up-to-date"), {};
-	let o = (await c.readFile(i, "utf-8")).trim(), s = o.split("\n").map((e) => e.trimEnd()), l, f, p;
-	if (l = s.indexOf("    \"imports\": {"), l !== -1) {
-		if (f = s.indexOf("    },", l + 1), f === -1) {
-			if (f = s.indexOf("    }", l + 1), f === -1) return { err: "failed to edit 'imports' in package.json: cannot find end of 'imports' field. Please delete the field manually and retry" };
+	return { val: o };
+}, g = async (e, t, r) => {
+	let i = d(e, 4);
+	if (t.imports && d(t.imports, 4) === i) return s("subpath import mapping is up-to-date"), {};
+	let a = (await c.readFile(r, "utf-8")).trim(), o = a.split("\n").map((e) => e.trimEnd()), l, f, p;
+	if (l = o.indexOf("    \"imports\": {"), l !== -1) {
+		if (f = o.indexOf("    },", l + 1), f === -1) {
+			if (f = o.indexOf("    }", l + 1), f === -1) return { err: "failed to edit 'imports' in package.json: cannot find end of 'imports' field. Please delete the field manually and retry" };
 			p = !0;
 		} else p = !1;
-	} else l = s.indexOf("    \"imports\": {}"), l === -1 ? (l = s.indexOf("    \"imports\": {},"), l === -1 ? (l = f = -1, p = !1) : (f = l, p = !1)) : (f = l, p = !0);
-	if (l === -1 && "imports" in n) return { err: "failed to edit 'imports' in package.json: cannot locate 'imports' field. Please delete the field manually and retry" };
+	} else l = o.indexOf("    \"imports\": {}"), l === -1 ? (l = o.indexOf("    \"imports\": {},"), l === -1 ? (l = f = -1, p = !1) : (f = l, p = !1)) : (f = l, p = !0);
+	if (l === -1 && "imports" in t) return { err: "failed to edit 'imports' in package.json: cannot locate 'imports' field. Please delete the field manually and retry" };
 	let m;
 	if (l !== -1) {
-		let n = p ? "" : ",";
-		e ? s.splice(l, f - l + 1, `    "imports": ${a}${n}`) : s.splice(l, f - l + 1), m = t(s.join("\n"));
+		let t = p ? "" : ",";
+		e ? o.splice(l, f - l + 1, `    "imports": ${i}${t}`) : o.splice(l, f - l + 1), m = n(o.join("\n"));
 	} else if (e) {
-		let e = o.endsWith("}") ? o.substring(0, o.length - 1) : o;
-		m = t(e.trimEnd() + `,\n    "imports": ${a}\n}`);
-	} else return r("subpath import mapping is up-to-date"), {};
-	let h = { ...n };
+		let e = a.endsWith("}") ? a.substring(0, a.length - 1) : a;
+		m = n(e.trimEnd() + `,\n    "imports": ${i}\n}`);
+	} else return s("subpath import mapping is up-to-date"), {};
+	let h = { ...t };
 	e ? h.imports = e : delete h.imports;
-	let g = t(u(h) || "");
+	let g = n(u(h) || "");
 	try {
-		let e = t(u(JSON.parse(m)) || "");
+		let e = n(u(JSON.parse(m)) || "");
 		if (g !== e) return console.log({
 			expectedContent: g,
 			actualContent: e
@@ -168,7 +168,6 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 	} catch {
 		return { err: "failed to edit 'imports' in package.json: failed to edit 'imports': content is not valid JSON after editing. Please delete the field manually and retry" };
 	}
-	return await c.writeFile(i, m), e ? n.imports = e : delete n.imports, r("updated subpath import mapping"), {};
+	return await c.writeFile(r, m), e ? t.imports = e : delete t.imports, s("updated subpath import mapping"), {};
 };
-//#endregion
 export { u as i, p as n, f as r, m as t };

@@ -71,6 +71,8 @@ export interface MonoDevOptions {
         /** COMMIT by running git rev-parse HEAD */
         COMMIT?: boolean;
     };
+    /** Enable oxlint (will be removed after migration) **/
+    oxlint?: boolean;
 }
 export interface LibExportConfig {
     exports: ParsedExport[];
@@ -92,7 +94,6 @@ export declare const SRC = "src";
 /** The output directory for transpiled/bundled JS code */
 export declare const DIST = "dist";
 export declare const MONO_DEV_PATH: string;
-export declare const MONO_DEV_BIN_PATH: string;
 export declare const getProjectLocations: () => ProjectLocation;
 export declare const getProjectPackageJsonPath: () => string;
 export declare const getMonodevVersion: () => string;

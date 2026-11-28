@@ -1,18 +1,21 @@
-import { a as e, g as t, h as n, i as r, l as i, m as a, n as o, o as s, p as c, r as l, s as u, u as d } from "../plugins.js";
-import { i as f, n as p, r as m, t as h } from "../project.js";
-import { o as g } from "../gen_vite.js";
-import _ from "node:fs";
-import v from "node:path";
-import y, { execSync as b } from "node:child_process";
-import { load as x } from "js-yaml";
+import { C as e, S as t, _ as n, b as r, f as i, g as a, i as o, l as s, m as c, n as l, p as u, r as d, s as f, t as p, x as m } from "../util.js";
+import h from "node:path";
+import g from "node:fs";
+import { o as _ } from "../gen_vite.js";
+import { i as v, n as y, r as b, t as x } from "../project.js";
 import S from "node:fs/promises";
-import { Application as C } from "typedoc";
-import { load as w } from "typedoc-theme-oxide";
-//#region src/config/gen_eslint.ts
-var T = (e) => {
-	let n = v.join(e, "eslint.config.js");
-	_.writeFileSync(n, t("import { configure } from \"mono-dev/eslint-config\"; export default configure();"));
-}, E = async (e, t) => e.private ? await h(e, t) : { err: "'private' must be set to true to prevent accidental publishing; to pack for publishing please use mono publish" }, D = (e, n) => {
+import C, { execSync as w } from "node:child_process";
+import { Application as T } from "typedoc";
+import { load as E } from "typedoc-theme-oxide";
+import { load as D } from "js-yaml";
+// src/config/gen_eslint.ts
+var O = (t) => {
+	let n = h.join(t, "eslint.config.js");
+	g.writeFileSync(n, e("import { configure } from \"mono-dev/eslint-config\"; export default configure();"));
+}, k = (t) => {
+	let n = h.join(t, "oxlint.config.mts");
+	g.writeFileSync(n, e("import { configure } from \"mono-dev/oxlint-config\"; export default configure();"));
+}, A = async (e, t) => e.private ? await x(e, t) : { err: "'private' must be set to true to prevent accidental publishing; to pack for publishing please use mono publish" }, j = (t, n) => {
 	let r = [
 		"*.yml",
 		"*.yaml",
@@ -22,90 +25,75 @@ var T = (e) => {
 		"*.hbs",
 		"tsconfig*.json",
 		"eslint.config.js"
-	], i = p(e, n);
+	], i = y(t, n);
 	for (let e of i) e.includes("tsconfig") || e.includes("eslint.config.js") || r.push(e);
-	_.writeFileSync(v.join(n, ".prettierignore"), t(r.join("\n")));
-}, O = async (e) => {
-	let r = /* @__PURE__ */ new Set(), i = [], o = [], c = [], l = /* @__PURE__ */ new Set(), u = e["pistonight/mono-dev"]?.nocheck;
-	if (u) for (let e of u) {
-		if (e.startsWith("/") && !e.substring(1).includes("/")) {
-			l.add(e.substring(1));
-			continue;
-		}
-		if (!e.includes("/")) {
-			l.add(e);
-			continue;
-		}
-	}
-	let d = (await S.readdir(".")).map(async (e) => {
-		let t = v.basename(e);
-		if (l.has(t)) {
-			c.push(e);
+	g.writeFileSync(h.join(n, ".prettierignore"), e(r.join("\n")));
+}, M = async (n) => {
+	let r = /* @__PURE__ */ new Set(), i = [], a = [], o = [], s = /* @__PURE__ */ new Set(), c = n["pistonight/mono-dev"]?.nocheck;
+	if (c) for (let e of c) e.startsWith("/") && !e.substring(1).includes("/") ? s.add(e.substring(1)) : e.includes("/") || s.add(e);
+	let l = (await S.readdir(".")).map(async (e) => {
+		let n = h.basename(e);
+		if (s.has(n)) {
+			o.push(e);
 			return;
 		}
-		let a;
+		let c;
 		try {
-			a = await S.stat(e);
-		} catch (t) {
-			console.error(t), n(`cannot stat ${e}, skipping`);
+			c = await S.stat(e);
+		} catch (n) {
+			console.error(n), t(`cannot stat ${e}, skipping`);
 			return;
 		}
-		if (a.isDirectory()) {
-			let t = v.join(e, "env.d.ts");
-			_.existsSync(t) ? i.push(e) : c.push(e);
-			return;
-		}
-		if (e !== "tsconfig.json" && e.startsWith("tsconfig.") && e.endsWith(".json")) {
-			r.add(e);
-			return;
-		}
-		e.match(/\.(c|m)?tsx?$/) && o.push(e);
+		if (c.isDirectory()) {
+			let t = h.join(e, "env.d.ts");
+			g.existsSync(t) ? i.push(e) : o.push(e);
+		} else e !== "tsconfig.json" && e.startsWith("tsconfig.") && e.endsWith(".json") ? r.add(e) : e.match(/\.(c|m)?tsx?$/) && !e.startsWith("oxlint.config") && a.push(e);
 	});
-	await Promise.all(d);
-	let p = new Set(r);
-	o.length && p.delete("tsconfig._.json"), i.forEach((e) => {
-		p.delete(`tsconfig.${e}.json`), p.delete(`tsconfig.${e}__${s}.json`);
+	await Promise.all(l);
+	let d = new Set(r);
+	a.length && d.delete("tsconfig._.json"), i.forEach((e) => {
+		d.delete(`tsconfig.${e}.json`), d.delete(`tsconfig.${e}__${u}.json`);
 	});
-	let m = i.map(async (e) => {
-		let n = `tsconfig.${e}.json`, r = {
+	let f = i.map(async (t) => {
+		let n = `tsconfig.${t}.json`, r = {
 			compilerOptions: {
-				...k.compilerOptions,
-				tsBuildInfoFile: `node_modules/.mono/tsconfig.${e}.tsbuildinfo`,
+				...N.compilerOptions,
+				tsBuildInfoFile: `node_modules/.mono/tsconfig.${t}.tsbuildinfo`,
 				rootDir: "."
 			},
-			include: [e]
+			include: [t]
 		};
-		await S.writeFile(n, t(f(r) || ""));
-	}), h = (async () => {
-		for (let e of p) a(`removing ${e}`), await S.unlink(e);
+		await S.writeFile(n, e(v(r) || ""));
+	}), p = (async () => {
+		for (let e of d) m(`removing ${e}`), await S.unlink(e);
 	})();
-	if (o.length) {
-		let e = {
+	if (a.length) {
+		let t = {
 			compilerOptions: {
-				...k.compilerOptions,
+				...N.compilerOptions,
 				tsBuildInfoFile: "node_modules/.mono/tsconfig._.tsbuildinfo",
 				rootDir: "."
 			},
-			include: o
+			include: a
 		};
-		await S.writeFile("tsconfig._.json", t(f(e) || ""));
+		await S.writeFile("tsconfig._.json", e(v(t) || ""));
 	}
-	let g = o.length + i.length;
-	if (await h, await Promise.all(m), g) {
-		let e = i.map((e) => ({ path: `./tsconfig.${e}.json` }));
-		o.length && e.push({ path: "./tsconfig._.json" });
+	let _ = a.length + i.length;
+	if (await p, await Promise.all(f), _) {
+		let t = i.map((e) => ({ path: `./tsconfig.${e}.json` }));
+		a.length && t.push({ path: "./tsconfig._.json" });
 		let n = {
 			compilerOptions: {},
 			files: [],
-			references: e
+			references: t
 		};
-		await S.writeFile("tsconfig.json", t(f(n) || ""));
-	} else _.existsSync("tsconfig.json") && (a("removing tsconfig.json"), await S.unlink("tsconfig.json"));
+		await S.writeFile("tsconfig.json", e(v(n) || ""));
+	} else g.existsSync("tsconfig.json") && (m("removing tsconfig.json"), await S.unlink("tsconfig.json"));
 	return {
-		projectCount: g,
-		nonTsDirectories: c
+		projectCount: _,
+		nonTsDirectories: o
 	};
-}, k = { compilerOptions: {
+}, N = { compilerOptions: {
 	noEmit: !0,
 	composite: !0,
 	incremental: !0,
@@ -131,146 +119,161 @@ var T = (e) => {
 	declaration: !0,
 	emitDeclarationOnly: !0,
 	stableTypeOrdering: !0
-} }, A = (e) => {
-	let t = i();
-	if (t) {
-		if (!_.existsSync(e)) _.mkdirSync(e, { recursive: !0 }), _.writeFileSync(`${e}/version`, t);
+} }, P = (e) => {
+	let n = a();
+	if (n) {
+		if (!g.existsSync(e)) g.mkdirSync(e, { recursive: !0 }), g.writeFileSync(`${e}/version`, n);
 		else {
 			let r = !1;
 			try {
-				let n = _.readFileSync(`${e}/version`, "utf-8").trim();
-				n !== t && (a(`cleaning cache because of version update: ${n} -> ${t}`), r = !0);
+				let t = g.readFileSync(`${e}/version`, "utf-8").trim();
+				t !== n && (m(`cleaning cache because of version update: ${t} -> ${n}`), r = !0);
 			} catch {
 				r = !0;
 			}
 			if (r) {
-				_.rmSync(e, {
+				g.rmSync(e, {
 					recursive: !0,
 					force: !0
-				}), _.mkdirSync(e, { recursive: !0 });
+				}), g.mkdirSync(e, { recursive: !0 });
 				try {
-					_.writeFileSync(`${e}/version`, t);
+					g.writeFileSync(`${e}/version`, n);
 				} catch {
-					n("failed to write version file, will retry next time");
+					t("failed to write version file, will retry next time");
 				}
 			}
 		}
 	}
-}, j = async () => {
-	let { packageJsonPath: r, rootDir: i, cacheDir: o } = d();
-	A(o);
-	let u = JSON.parse(_.readFileSync(r, "utf-8")), p = u["pistonight/mono-dev"] || {};
-	if (!p.lib) return c("package.json mono dev option 'lib' must be true or \"node\" to build library"), 1;
-	let h = await E(u, r);
-	if ("err" in h) return c("failed to config package: " + h.err), 1;
-	await O(u);
-	let y = m(i, u, !0);
-	if ("err" in y) return c("failed to parse exports: " + y.err), 1;
-	let b = g(o, i);
-	b || a("using vite config from project root directly");
-	let x = v.join(i, "tsconfig.src.json"), S = JSON.parse(_.readFileSync(x, "utf-8")), C = `${o}/tsconfig.src__${s}.tsbuildinfo`;
-	_.existsSync(C) && _.unlinkSync(C);
-	let w = p.nodts, T = v.join(i, "tsconfig.src__" + s + ".json");
-	if (!w) {
-		S.compilerOptions.tsBuildInfoFile = C, S.compilerOptions.noEmit = !1, S.compilerOptions.outDir = v.join(e, s);
-		let n = "sourcemap" in p ? !!p.sourcemap : !0;
-		S.compilerOptions.declarationMap = n, S.exclude = [
+}, F = async () => {
+	let { packageJsonPath: a, rootDir: s, cacheDir: c } = n();
+	P(c);
+	let l = JSON.parse(g.readFileSync(a, "utf-8")), d = l["pistonight/mono-dev"] || {};
+	if (!d.lib) return r("package.json mono dev option 'lib' must be true or \"node\" to build library"), 1;
+	let p = await A(l, a);
+	if ("err" in p) return r("failed to config package: " + p.err), 1;
+	await M(l);
+	let y = b(s, l, !0);
+	if ("err" in y) return r("failed to parse exports: " + y.err), 1;
+	let x = _(c, s);
+	x || m("using vite config from project root directly");
+	let S = h.join(s, "tsconfig.src.json"), C = JSON.parse(g.readFileSync(S, "utf-8")), w = `${c}/tsconfig.src__${u}.tsbuildinfo`;
+	g.existsSync(w) && g.unlinkSync(w);
+	let T = d.nodts, E = h.join(s, "tsconfig.src__" + u + ".json");
+	if (!T) {
+		C.compilerOptions.tsBuildInfoFile = w, C.compilerOptions.noEmit = !1, C.compilerOptions.outDir = h.join(i, u);
+		let t = "sourcemap" in d ? !!d.sourcemap : !0;
+		C.compilerOptions.declarationMap = t, C.exclude = [
 			"**/*.test.ts",
 			"**/*.test.mts",
 			"**/*.test.cts",
 			"**/*.test.tsx"
-		], _.writeFileSync(T, t(f(S) || ""));
+		], g.writeFileSync(E, e(v(C) || ""));
 	}
-	let D = b ? l("vite", i, [
+	let D = x ? f(s, [
 		"build",
 		"--config",
-		b
-	]) : l("vite", i, ["build"]);
-	if ("err" in D) return c("bundle with vite failed: " + D.err), 21;
-	if (w) n("skipping dts since nodts is true");
+		x
+	]) : f(s, ["build"]);
+	if ("err" in D) return r("bundle with vite failed: " + D.err), 21;
+	if (T) t("skipping dts since nodts is true");
 	else {
-		let e = Date.now(), t = l("tsgo", i, ["-p", T]);
-		if ("err" in t) return c("dts generation with tsc failed: " + t.err), 31;
+		let e = Date.now(), t = o(s, ["-p", E]);
+		if ("err" in t) return r("dts generation with tsc failed: " + t.err), 31;
 		let n = Math.floor(Date.now() - e);
-		a(`dts generated (${n}ms)`);
+		m(`dts generated (${n}ms)`);
 	}
 	return 0;
-}, M = async (e) => {
-	let { packageJsonPath: t, rootDir: n, cacheDir: r } = d();
-	A(r);
-	let i = JSON.parse(_.readFileSync(t, "utf-8")), a = await E(i, t);
-	if ("err" in a) return c("failed to config package: " + a.err), 1;
-	(await O(i)).projectCount && T(n), D(i, n);
-	let o = e.includes("--fix") || e.includes("-f");
-	if (o) {
-		if (!F(n, r, o)) return 51;
-		if (!P(n, r, o)) return 41;
-		if (!N(n)) return 31;
+}, ee = async (e) => {
+	let { packageJsonPath: t, rootDir: i, cacheDir: a } = n();
+	P(a);
+	let o = JSON.parse(g.readFileSync(t, "utf-8")), s = o["pistonight/mono-dev"]?.oxlint, c = await A(o, t);
+	if ("err" in c) return r("failed to config package: " + c.err), 1;
+	(await M(o)).projectCount && (s ? k(i) : O(i)), j(o, i);
+	let l = e.includes("--fix") || e.includes("-f");
+	if (l) {
+		if (!I(i)) return 31;
+		if (!z(i, a, l)) return 51;
+		if (s) {
+			if (!R(i, l)) return 41;
+		} else if (!L(i, a, l)) return 41;
 	} else {
-		if (!N(n)) return 31;
-		if (!P(n, r, o)) return 41;
-		if (!F(n, r, o)) return 51;
+		if (!I(i)) return 31;
+		if (s) {
+			if (!R(i, l)) return 41;
+		} else if (!L(i, a, l)) return 41;
+		if (!z(i, a, l)) return 51;
 	}
 	return 0;
-}, N = (e) => {
+}, I = (e) => {
 	let t = Date.now();
-	if ("err" in l("tsgo", e, ["--build", "--pretty"])) return c("typeck failed!"), !1;
+	if ("err" in o(e, ["--build", "--pretty"])) return r("typeck failed!"), !1;
 	let n = Math.floor(Date.now() - t);
-	return a(`typeck passed (${n}ms)`), !0;
-}, P = (e, t, n) => {
-	let r = [
+	return m(`typeck passed (${n}ms)`), !0;
+}, L = (e, t, n) => {
+	let i = [
 		".",
 		"--color",
 		"--report-unused-disable-directives",
 		"--max-warnings=0",
 		"--cache",
 		"--cache-location",
-		v.join(t, ".eslint-cache")
+		h.join(t, ".eslint-cache")
 	];
-	n && r.push("--fix");
+	n && i.push("--fix");
+	let a = Date.now();
+	if ("err" in p(e, i)) return r("eslint failed!"), !1;
+	let o = Math.floor(Date.now() - a);
+	return m(`eslint passed (${o}ms)`), !0;
+}, R = (e, t) => {
+	let n = [
+		".",
+		"--report-unused-disable-directives",
+		"--deny-warnings"
+	];
+	t && n.push("--fix");
 	let i = Date.now();
-	if ("err" in l("eslint", e, r)) return c("eslint failed!"), !1;
-	let o = Math.floor(Date.now() - i);
-	return a(`eslint passed (${o}ms)`), !0;
-}, F = (e, t, n) => {
-	let r = v.join(e, ".prettierignore"), i = v.join(t, ".prettier-cache"), o = v.join(u, "bin", "prettier-wrapper.js"), s = Date.now(), l = y.spawnSync(process.argv[0], [
+	if ("err" in l(e, n)) return r("oxlint failed!"), !1;
+	let a = Math.floor(Date.now() - i);
+	return m(`oxlint passed (${a}ms)`), !0;
+}, z = (e, t, n) => {
+	let i = h.join(e, ".prettierignore"), a = h.join(t, ".prettier-cache"), o = h.join(c, "bin", "prettier-wrapper.js"), s = Date.now(), l = C.spawnSync(process.argv[0], [
 		o,
-		r,
 		i,
+		a,
 		n ? "-f" : "-c"
 	], {
 		cwd: e,
 		stdio: "pipe"
 	});
-	if (l.error) return c("failed to spawn prettier: " + l.error), !1;
+	if (l.error) return r("failed to spawn prettier: " + l.error), !1;
 	if (l.status) {
 		let e = l.stderr.toString("utf-8").trim();
-		return console.warn(e.split("\n").map((e) => (e.startsWith("[warn]") && (e = e.substring(6)), e.replace("Run Prettier with --write to fix.", "").trimEnd())).join("\n")), c("prettier failed!"), !1;
+		return console.warn(e.split("\n").map((e) => (e.startsWith("[warn]") && (e = e.substring(6)), e.replace("Run Prettier with --write to fix.", "").trimEnd())).join("\n")), r("prettier failed!"), !1;
 	}
-	let d = Math.floor(Date.now() - s);
-	return a(`prettier passed (${d}ms)`), !0;
-}, I = async (e) => {
-	let { packageJsonPath: t, rootDir: n, cacheDir: r } = d();
-	A(r);
-	let i = JSON.parse(_.readFileSync(t, "utf-8")), o = await E(i, t);
-	return "err" in o ? (c("failed to config package: " + o.err), 1) : ((await O(i)).projectCount ? T(n) : a("not generating eslint config because no typescript directories exist"), a("config generated"), 0);
-}, L = async (e) => {
-	let t = e.includes("--json"), { packageJsonPath: n, rootDir: r, cacheDir: i } = d();
-	A(i);
-	let a = JSON.parse(_.readFileSync(n, "utf-8")), o = await E(a, n);
-	if ("err" in o) return c("failed to config package: " + o.err), 1;
-	if (!(await O(a)).projectCount) return c("no typescript directory, cannot generate doc"), 1;
-	let s = m(r, a, !0);
-	if ("err" in s) return c("failed to parse exports: " + s.err), 1;
-	let { exports: l } = s.val;
-	if (!l.length) return c("exports are empty, cannot generate doc"), 1;
-	let u = v.join(r, "tsconfig.src.json"), f = {
-		entryPoints: l.map(({ sourcePathAbs: e }) => e),
+	let u = Math.floor(Date.now() - s);
+	return m(`prettier passed (${u}ms)`), !0;
+}, B = async (e) => {
+	let { packageJsonPath: t, rootDir: i, cacheDir: a } = n();
+	P(a);
+	let o = JSON.parse(g.readFileSync(t, "utf-8")), s = o["pistonight/mono-dev"]?.oxlint, c = await A(o, t);
+	return "err" in c ? (r("failed to config package: " + c.err), 1) : ((await M(o)).projectCount ? s ? k(i) : O(i) : m("not generating eslint config because no typescript directories exist"), m("config generated"), 0);
+}, V = async (e) => {
+	let t = e.includes("--json"), { packageJsonPath: i, rootDir: a, cacheDir: o } = n();
+	P(o);
+	let s = JSON.parse(g.readFileSync(i, "utf-8")), c = await A(s, i);
+	if ("err" in c) return r("failed to config package: " + c.err), 1;
+	if (!(await M(s)).projectCount) return r("no typescript directory, cannot generate doc"), 1;
+	let l = b(a, s, !0);
+	if ("err" in l) return r("failed to parse exports: " + l.err), 1;
+	let { exports: u } = l.val;
+	if (!u.length) return r("exports are empty, cannot generate doc"), 1;
+	let d = h.join(a, "tsconfig.src.json"), f = {
+		entryPoints: u.map(({ sourcePathAbs: e }) => e),
 		entryPointStrategy: "resolve",
-		out: v.join(r, t ? "docs.json" : "docs"),
+		out: h.join(a, t ? "docs.json" : "docs"),
 		theme: "oxide",
-		plugin: [w],
-		tsconfig: u,
+		plugin: [E],
+		tsconfig: d,
 		highlightLanguages: [
 			"typescript",
 			"css",
@@ -278,79 +281,79 @@ var T = (e) => {
 			"bash",
 			"tsx"
 		]
-	}, p = await C.bootstrapWithPlugins(f), h = await p.convert();
-	return h ? (t ? await p.generateJson(h, f.out) : await p.generateDocs(h, f.out), 0) : (c("failed to process project with typedoc"), 61);
-}, R = async (r) => {
-	let i = r.includes("-n") || r.includes("--dry-run"), { rootDir: l, packageJsonPath: u, cacheDir: f } = d();
-	_.existsSync(f) || _.mkdirSync(f, { recursive: !0 });
-	let p = v.join(f, "pnpm-pack.temp.tgz");
-	if ((await o("pnpm", l, [
+	}, p = await T.bootstrapWithPlugins(f), m = await p.convert();
+	return m ? (t ? await p.generateJson(m, f.out) : await p.generateDocs(m, f.out), 0) : (r("failed to process project with typedoc"), 61);
+}, H = async (a) => {
+	let o = a.includes("-n") || a.includes("--dry-run"), { rootDir: s, packageJsonPath: c, cacheDir: l } = n();
+	g.existsSync(l) || g.mkdirSync(l, { recursive: !0 });
+	let f = h.join(l, "pnpm-pack.temp.tgz");
+	if ((await d("pnpm", s, [
 		"pack",
 		"--out",
-		p
-	])).err) return c("pnpm pack failed!"), 81;
-	let h = v.join(f, "pnpm-pack.temp");
-	if (_.existsSync(h) && _.rmSync(h, {
+		f
+	])).err) return r("pnpm pack failed!"), 81;
+	let p = h.join(l, "pnpm-pack.temp");
+	if (g.existsSync(p) && g.rmSync(p, {
 		recursive: !0,
 		force: !0
-	}), _.mkdirSync(h, { recursive: !0 }), (await o("tar", h, ["-xzf", "../pnpm-pack.temp.tgz"])).err) return c("tgz extract failed!"), 91;
-	let g = v.join(h, "package", "package.json"), y = JSON.parse(_.readFileSync(g, "utf8")), b = JSON.parse(_.readFileSync(u, "utf8")), x = !!y["pistonight/mono-dev"]?.publish;
-	delete y.private, delete y["pistonight/mono-dev"], delete y.devEngines;
-	let S = m(l, b);
-	if ("err" in S) return c("failed to parse exports: " + S.err), 1;
-	if (y.exports) {
-		if (typeof y.exports == "string") return c("failed to parse exports: 'exports' field must be an object"), 1;
-		let t = b["pistonight/mono-dev"]?.compile || {};
-		for (let { entryName: n, distPathRel: r, distDtsPathRel: i } of S.val.exports) {
-			let a = n === "." ? "." : "./" + n;
-			a in t || (y.exports[a] = {
-				import: "./" + e + "/" + r,
-				types: "./" + e + "/" + i
+	}), g.mkdirSync(p, { recursive: !0 }), (await d("tar", p, ["-xzf", "../pnpm-pack.temp.tgz"])).err) return r("tgz extract failed!"), 91;
+	let _ = h.join(p, "package", "package.json"), v = JSON.parse(g.readFileSync(_, "utf8")), y = JSON.parse(g.readFileSync(c, "utf8")), x = !!v["pistonight/mono-dev"]?.publish;
+	delete v.private, delete v["pistonight/mono-dev"], delete v.devEngines;
+	let S = b(s, y);
+	if ("err" in S) return r("failed to parse exports: " + S.err), 1;
+	if (v.exports) {
+		if (typeof v.exports == "string") return r("failed to parse exports: 'exports' field must be an object"), 1;
+		let e = y["pistonight/mono-dev"]?.compile || {};
+		for (let { entryName: t, distPathRel: n, distDtsPathRel: r } of S.val.exports) {
+			let a = t === "." ? "." : "./" + t;
+			a in e || (v.exports[a] = {
+				import: "./" + i + "/" + n,
+				types: "./" + i + "/" + r
 			});
 		}
 	}
-	if (y.imports) for (let t in y.imports) {
-		if (!t.startsWith("#")) continue;
-		let n = y.imports[t];
-		if (!n.startsWith("./src") || !n.match(/\.(c|m)?tsx?$/)) continue;
-		let r = n.lastIndexOf("."), i = n.substring(2, r), a = "./" + e + "/" + s + "/" + i + ".d.ts";
-		y.imports[t] = a;
+	if (v.imports) for (let e in v.imports) {
+		if (!e.startsWith("#")) continue;
+		let t = v.imports[e];
+		if (!t.startsWith("./src") || !t.match(/\.(c|m)?tsx?$/)) continue;
+		let n = t.lastIndexOf("."), r = t.substring(2, n), a = "./" + i + "/" + u + "/" + r + ".d.ts";
+		v.imports[e] = a;
 	}
 	let C = !0;
-	if (y.files) {
-		for (let e in y.files) if (e.startsWith("dist")) {
-			n("not adding 'dist/**/*' to files since there are dist paths specified in original package.json"), C = !1;
+	if (v.files) {
+		for (let e of v.files) if (e.startsWith("dist")) {
+			t("not adding 'dist/**/*' to files since there are dist paths specified in original package.json"), C = !1;
 			break;
 		}
 	}
-	C && (a("adding 'dist/**/*' to files in package.json"), y.files ? y.files.push("dist/**/*") : y.files = ["dist/**/*"]), y.devDependencies && z(y.devDependencies), _.writeFileSync(g, t(JSON.stringify(y, void 0, 2)));
-	let w = v.join(h, "package", "dist");
-	_.existsSync(w) && _.rmSync(w, {
+	C && (m("adding 'dist/**/*' to files in package.json"), v.files ? v.files.push("dist/**/*") : v.files = ["dist/**/*"]), v.devDependencies && U(v.devDependencies), g.writeFileSync(_, e(JSON.stringify(v, void 0, 2)));
+	let w = h.join(p, "package", "dist");
+	g.existsSync(w) && g.rmSync(w, {
 		recursive: !0,
 		force: !0
-	}), _.cpSync(v.join(l, "dist"), w, { recursive: !0 });
-	let T = v.join(f, "pnpm-packed.tgz");
-	return (await o("tar", f, [
+	}), g.cpSync(h.join(s, "dist"), w, { recursive: !0 });
+	let T = h.join(l, "pnpm-packed.tgz");
+	return (await d("tar", l, [
 		"-czf",
 		"pnpm-packed.tgz",
 		"-C",
 		"pnpm-pack.temp",
 		"package"
-	])).err ? (c("tgz creation failed!"), 91) : (a("unpacked at: node_modules/.mono/pnpm-pack.temp/package"), a("packed at: " + T), i ? (a("dry-run, stopping"), 0) : x ? (await o("pnpm", l, [
+	])).err ? (r("tgz creation failed!"), 91) : (m("unpacked at: node_modules/.mono/pnpm-pack.temp/package"), m("packed at: " + T), o ? (m("dry-run, stopping"), 0) : x ? (await d("pnpm", s, [
 		"publish",
 		T,
 		"--access",
 		"public"
-	])).err ? (c("pnpm publish failed!"), 101) : 0 : (c("please set mono-dev option \"publish\": true"), 1));
-}, z = (e) => {
+	])).err ? (r("pnpm publish failed!"), 101) : 0 : (r("please set mono-dev option \"publish\": true"), 1));
+}, U = (e) => {
 	for (let t in e) {
 		if (t !== "mono-dev") continue;
 		let n = e[t];
 		if (typeof n != "string") continue;
 		let [r, i] = n.split("#", 2), a = r.toLowerCase();
-		!a.startsWith("github:") || !a.endsWith("/mono-dev") || (e[t] = r + "#b7218788f9b6d81928b241af9a034f6e9969dbaa");
+		a.startsWith("github:") && a.endsWith("/mono-dev") && (e[t] = r + "#741c7d6d1bd73614758c100aec432df833d2451b");
 	}
-}, B = {
+}, W = {
 	"install-cargo-extra-tools": "Install or upgrade extra tools needed for development using cargo onto the system",
 	setup: "One-time setup for the project",
 	install: "Install or sync project dependencies",
@@ -368,18 +371,18 @@ var T = (e) => {
 	release: "Publish a release",
 	publish: "Publish a release"
 };
-function V() {
-	return b("git ls-files --cached --others --exclude-standard", { encoding: "utf8" }).split("\n").filter((e) => e === "Taskfile.yml" || e.endsWith("/Taskfile.yml"));
+function G() {
+	return w("git ls-files --cached --others --exclude-standard", { encoding: "utf8" }).split("\n").filter((e) => e === "Taskfile.yml" || e.endsWith("/Taskfile.yml"));
 }
-function H(e, t) {
+function K(e, t) {
 	let n = t + 1;
 	for (; n < e.length && !/^ {2}\S/.test(e[n]);) n++;
 	return n;
 }
-function U(e, t, n) {
+function q(e, t, n) {
 	let r = e.split("\n"), i = RegExp(`^  ${t}\\s*:`), a = r.findIndex((e) => i.test(e));
 	if (a === -1) return null;
-	let o = H(r, a), s = r.slice(a + 1, o).map((e) => e.trim() === "" ? e : "  " + e), c = [
+	let o = K(r, a), s = r.slice(a + 1, o).map((e) => e.trim() === "" ? e : "  " + e), c = [
 		r[a],
 		...n ? [`    desc: ${n}`] : [],
 		"    cmds:",
@@ -387,78 +390,77 @@ function U(e, t, n) {
 	];
 	return r.splice(a, o - a, ...c), r.join("\n");
 }
-function W(e, t, n) {
+function J(e, t, n) {
 	let r = e.split("\n"), i = RegExp(`^  ${t}\\s*:`), a = r.findIndex((e) => i.test(e));
 	return a === -1 ? null : (r.splice(a + 1, 0, `    desc: ${n}`), r.join("\n"));
 }
-function G(e) {
-	let t = _.readFileSync(e, "utf8"), r = x(t)?.tasks;
+function Y(e) {
+	let n = g.readFileSync(e, "utf8"), r = D(n)?.tasks;
 	if (!r || typeof r != "object") return !1;
-	let i = t, o = !1;
-	for (let [t, s] of Object.entries(r)) {
-		if (!s || typeof s != "object" || s.internal || s.desc) continue;
-		let r = B[t];
-		if (r || (n(`${e}: unknown task "${t}" — add a desc manually`), o = !0), Array.isArray(s)) {
-			let s = U(i, t, r ?? null);
-			if (s === null) {
-				n(`${e}: could not locate task "${t}" in file`), o = !0;
+	let i = n, a = !1;
+	for (let [n, o] of Object.entries(r)) {
+		if (!o || typeof o != "object" || o.internal || o.desc) continue;
+		let r = W[n];
+		if (r || (t(`${e}: unknown task "${n}" — add a desc manually`), a = !0), Array.isArray(o)) {
+			let o = q(i, n, r ?? null);
+			if (o === null) {
+				t(`${e}: could not locate task "${n}" in file`), a = !0;
 				continue;
 			}
-			a(`${e}: converted shorthand for "${t}"${r ? " and added desc" : ""}`), i = s;
+			m(`${e}: converted shorthand for "${n}"${r ? " and added desc" : ""}`), i = o;
 		} else if (r) {
-			let s = W(i, t, r);
-			if (s === null) {
-				n(`${e}: could not locate task "${t}" in file`), o = !0;
+			let o = J(i, n, r);
+			if (o === null) {
+				t(`${e}: could not locate task "${n}" in file`), a = !0;
 				continue;
 			}
-			a(`${e}: added desc for "${t}"`), i = s;
+			m(`${e}: added desc for "${n}"`), i = o;
 		}
 	}
-	return i !== t && _.writeFileSync(e, i, "utf8"), o;
+	return i !== n && g.writeFileSync(e, i, "utf8"), a;
 }
-var K = () => {
-	let e = V();
-	if (e.length === 0) return a("no Taskfile.yml files found"), 0;
+var X = () => {
+	let e = G();
+	if (e.length === 0) return m("no Taskfile.yml files found"), 0;
 	let t = !1;
-	for (let n of e) G(n) && (t = !0);
+	for (let n of e) Y(n) && (t = !0);
 	return +!!t;
-}, q = async (e) => {
-	let { packageJsonPath: t, rootDir: n, cacheDir: r } = d();
-	A(r);
-	let i = JSON.parse(_.readFileSync(t, "utf-8")), o = await E(i, t);
-	if ("err" in o) return c("failed to config package: " + o.err), 1;
-	await O(i);
-	let s = g(r, n);
-	return s || a("using vite config from project root directly"), +!!(s ? l("vitest", n, [
+}, Z = async (e) => {
+	let { packageJsonPath: t, rootDir: i, cacheDir: a } = n();
+	P(a);
+	let o = JSON.parse(g.readFileSync(t, "utf-8")), c = await A(o, t);
+	if ("err" in c) return r("failed to config package: " + c.err), 1;
+	await M(o);
+	let l = _(a, i);
+	return l || m("using vite config from project root directly"), +!!(l ? s(i, [
 		"--config",
-		s,
+		l,
 		...e
-	]) : l("vitest", n, e)).err;
-}, J = async (e) => {
-	e.length || (Y(), process.exit(0));
+	]) : s(i, e)).err;
+}, Q = async (e) => {
+	e.length || ($(), process.exit(0));
 	let [t, ...n] = e;
 	switch (t) {
 		case "help":
 		case "--help":
 		case "?":
-		case "-h": return Y(), process.exit(0);
-		case "version": return console.log("mono-dev " + i()), process.exit(0);
-		case "config": return process.exit(await I(n));
-		case "check": return process.exit(await M(n));
-		case "build": return process.exit(await j());
-		case "test": return process.exit(await q(n));
-		case "doc": return process.exit(await L(n));
-		case "taskfile": return process.exit(K());
+		case "-h": return $(), process.exit(0);
+		case "version": return console.log("mono-dev " + a()), process.exit(0);
+		case "config": return process.exit(await B(n));
+		case "check": return process.exit(await ee(n));
+		case "build": return process.exit(await F());
+		case "test": return process.exit(await Z(n));
+		case "doc": return process.exit(await V(n));
+		case "taskfile": return process.exit(X());
 		case "publish":
 			if (!n.includes("--skip-build")) {
-				let e = await j();
+				let e = await F();
 				e && process.exit(e);
 			}
-			return process.exit(await R(n));
+			return process.exit(await H(n));
 	}
-	c("unknown command " + t), Y(), process.exit(1);
-}, Y = () => {
+	r("unknown command " + t), $(), process.exit(1);
+}, $ = () => {
 	console.log("mono-dev CLI\n  config           Generate typeck and eslint config, for language servers\n  check [-f]       Run typeck, prettier, eslint\n  build            Build library (for bundling app run vite directly)\n  test  ARGS...    Run test (with vitest)\n  doc   [--json]   Build documentation \n  taskfile         Fixup taskfiles\n  publish [-n]     Publish the package (-n for dry-run)\n  version          Print the version\n");
 };
-//#endregion
-export { r as executeShim, J as main };
+export { Q as main };
