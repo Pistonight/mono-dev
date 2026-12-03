@@ -1,29 +1,34 @@
 import e from "node:path";
 import t from "node:fs";
-import { defineConfig as n } from "oxlint";
-import { v as r, y as i } from "../util.js";
-import { n as a } from "../project.js";
+import n from "node:url";
+import { defineConfig as r } from "oxlint";
+import { v as i, y as a } from "../util.js";
+import { n as o } from "../project.js";
 // src/config/configure_oxlint.ts
-var o = () => {
-	let a = r(), o = e.dirname(a), l = JSON.parse(t.readFileSync(a, "utf-8")), u = i(l, "react"), d = (l["pistonight/mono-dev"] || {}).lib !== !1, f = s(o), p = [
+var s = () => {
+	let o = i(), s = e.dirname(o), u = JSON.parse(t.readFileSync(o, "utf-8")), d = a(u, "react"), f = (u["pistonight/mono-dev"] || {}).lib !== !1, p = c(s), m = [
 		"eslint",
 		"typescript",
 		"unicorn",
 		"jsdoc"
 	];
-	return u && p.push("react"), n({
+	return d && m.push("react"), r({
 		env: {
 			builtin: !0,
-			browser: f.browser,
-			node: f.node
+			browser: p.browser,
+			node: p.node
 		},
-		ignorePatterns: c(l, o),
+		ignorePatterns: l(u, s),
 		options: {
 			typeAware: !0,
 			typeCheck: !1
 		},
-		plugins: p,
-		settings: u ? { react: { version: "19" } } : {},
+		plugins: m,
+		jsPlugins: [{
+			name: "mono-dev",
+			specifier: n.fileURLToPath(import.meta.resolve("mono-dev/oxlint-plugin"))
+		}],
+		settings: d ? { react: { version: "19" } } : {},
 		rules: {
 			"constructor-super": "off",
 			"no-class-assign": "off",
@@ -74,8 +79,12 @@ var o = () => {
 			"typescript/no-unsafe-argument": "error",
 			"typescript/no-unsafe-return": "error",
 			"typescript/no-unsafe-unary-minus": "error",
-			...d ? { "typescript/consistent-type-definitions": ["warn", "interface"] } : {},
-			...u ? {
+			...f ? {
+				"typescript/consistent-type-definitions": ["warn", "interface"],
+				"mono-dev/no-param-destructure": "warn",
+				"mono-dev/no-keyof-typeof-alias": "warn"
+			} : {},
+			...d ? {
 				"react/jsx-no-undef": "off",
 				"react/rules-of-hooks": "error",
 				"react/unsupported-syntax": "error",
@@ -106,7 +115,7 @@ var o = () => {
 			} : {}
 		}
 	});
-}, s = (e) => {
+}, c = (e) => {
 	let n = !1, r = !1;
 	for (let i of t.readdirSync(e)) {
 		if (r && n) break;
@@ -129,7 +138,7 @@ var o = () => {
 		browser: n,
 		node: r
 	};
-}, c = (e, n) => {
+}, l = (e, n) => {
 	let r = [
 		"./oxlint.config.*",
 		"**/*.js",
@@ -144,8 +153,8 @@ var o = () => {
 			r.push("./" + e);
 		}
 	} catch {}
-	let i = a(e, n);
+	let i = o(e, n);
 	for (let e of i) e.includes("tsconfig") || e.includes("oxlint.config") || e.startsWith("!") || (e.startsWith("/") ? r.push(`.${e}`) : r.push(`**/${e}`));
 	return r;
 };
-export { o as configure };
+export { s as configure };

@@ -10,6 +10,10 @@ export declare const configure: () => {
         typeCheck: false;
     };
     plugins: ("eslint" | "import" | "jest" | "jsdoc" | "jsx-a11y" | "nextjs" | "node" | "oxc" | "promise" | "react" | "react-perf" | "typescript" | "unicorn" | "vitest" | "vue")[];
+    jsPlugins: {
+        name: string;
+        specifier: string;
+    }[];
     settings: {
         react: {
             version: string;
@@ -74,6 +78,8 @@ export declare const configure: () => {
         "typescript/no-unsafe-return": "error";
         "typescript/no-unsafe-unary-minus": "error";
         "typescript/consistent-type-definitions"?: ["warn", "interface"] | undefined;
+        "mono-dev/no-param-destructure"?: "warn" | undefined;
+        "mono-dev/no-keyof-typeof-alias"?: "warn" | undefined;
         "react/jsx-no-undef"?: "off" | undefined;
         "react/rules-of-hooks"?: "error" | undefined;
         "react/unsupported-syntax"?: "error" | undefined;
