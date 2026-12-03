@@ -1,6 +1,4 @@
-import type { ESLint, Rule } from "eslint";
-
-export const MonodevEslintPlugin: ESLint.Plugin = {
+export const MonodevEslintPlugin = {
     rules: {
         "no-keyof-typeof-alias": {
             meta: {
@@ -10,11 +8,9 @@ export const MonodevEslintPlugin: ESLint.Plugin = {
                         "Avoid exporting type aliases of the form 'keyof typeof X'. Inline the type so it shows up in the documentation more precisely.",
                 },
             },
-            create(context: Rule.RuleContext) {
+            create(context) {
                 return {
-                    // migration
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    "ExportNamedDeclaration > TSTypeAliasDeclaration": (node: any) => {
+                    "ExportNamedDeclaration > TSTypeAliasDeclaration": (node) => {
                         const t = node.typeAnnotation;
                         if (
                             t.type === "TSTypeOperator" &&
@@ -35,10 +31,8 @@ export const MonodevEslintPlugin: ESLint.Plugin = {
                         "Avoid object destructuring in function parameters in library code. Use a named parameter to ensure it is presented properly in generated documentation.",
                 },
             },
-            create(context: Rule.RuleContext) {
-                // migration
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                function checkParams(node: any) {
+            create(context) {
+                function checkParams(node) {
                     for (const param of node.params) {
                         if (param.type === "ObjectPattern") {
                             context.report({ node: param, messageId: "noParamDestructure" });
@@ -57,3 +51,4 @@ export const MonodevEslintPlugin: ESLint.Plugin = {
         },
     },
 };
+export default MonodevEslintPlugin;

@@ -64,20 +64,20 @@ const resolveTsgoLint = (): string => {
     return url.fileURLToPath(p);
 };
 
+interface ExecutePackageBinOptions {
+    exit?: boolean;
+    isJs?: boolean;
+}
+
 /** execute binary from mono-dev's node_modules */
 export const executePackageBin = (
     binName: string,
     binPath: string,
     cwd: string,
     args: string[],
-    {
-        exit = false,
-        isJs = true,
-    }: {
-        exit?: boolean;
-        isJs?: boolean;
-    },
+    options: ExecutePackageBinOptions,
 ): Void<string> => {
+    const { exit = false, isJs = true } = options;
     // try the pnpm install first since that's what the downstream projects use
     let binResolved = path.resolve(MONO_DEV_PATH, "..", binPath);
     if (!fs.existsSync(binResolved)) {
