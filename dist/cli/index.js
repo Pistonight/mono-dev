@@ -351,7 +351,7 @@ var O = (t) => {
 		let n = e[t];
 		if (typeof n != "string") continue;
 		let [r, i] = n.split("#", 2), a = r.toLowerCase();
-		a.startsWith("github:") && a.endsWith("/mono-dev") && (e[t] = r + "#302951da2b39f5abb2c5ddf948b279f740134073");
+		a.startsWith("github:") && a.endsWith("/mono-dev") && (e[t] = r + "#ef064faf1c03b1a4987290aa30dac76098bee8b9");
 	}
 }, W = {
 	"install-cargo-extra-tools": "Install or upgrade extra tools needed for development using cargo onto the system",

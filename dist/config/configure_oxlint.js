@@ -154,7 +154,7 @@ var s = () => {
 		}
 	} catch {}
 	let i = o(e, n);
-	for (let e of i) e.includes("tsconfig") || e.includes("oxlint.config") || e.startsWith("!") || (e.startsWith("/") ? r.push(`.${e}`) : r.push(`**/${e}`));
+	for (let e of i) e.includes("tsconfig") || e.includes("oxlint.config") || e.startsWith("!") || (e.startsWith("/") ? r.push(`${e}`) : r.push(`**/${e}`));
 	return r;
 };
 export { s as configure };

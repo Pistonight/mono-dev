@@ -264,7 +264,7 @@ const findIgnores = (packageJson: PackageJson, rootDir: string): string[] => {
             continue;
         }
         if (line.startsWith("/")) {
-            ignores.push(`.${line}`);
+            ignores.push(`${line}`);
         } else {
             ignores.push(`**/${line}`);
         }
