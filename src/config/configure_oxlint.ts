@@ -5,12 +5,16 @@ import url from "node:url";
 
 import { defineConfig, type OxlintConfig } from "oxlint";
 
-import { getProjectPackageJsonPath, hasDependency, type PackageJson } from "#util";
+import { hasDependency, type PackageJson } from "#util";
 import { getIgnoreConfig } from "#project";
 
-export const configure = () => {
-    const packageJsonPath = getProjectPackageJsonPath();
-    const rootDir = path.dirname(packageJsonPath);
+export const configure = (
+    // passing projectDir is required because oxlint lsp process
+    // may start in the editor's workspace root instead of the package root
+    projectDir: string,
+) => {
+    const rootDir = path.resolve(projectDir);
+    const packageJsonPath = path.join(rootDir, "package.json");
     const packageJson: PackageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
     const enableReact = hasDependency(packageJson, "react");
     const monodevOptions = packageJson["pistonight/mono-dev"] || {};

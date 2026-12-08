@@ -14,7 +14,7 @@ var O = (t) => {
 	g.writeFileSync(n, e("import { configure } from \"mono-dev/eslint-config\"; export default configure();"));
 }, k = (t) => {
 	let n = h.join(t, "oxlint.config.mts");
-	g.writeFileSync(n, e("import { configure } from \"mono-dev/oxlint-config\"; export default configure();"));
+	g.writeFileSync(n, e("import { configure } from \"mono-dev/oxlint-config\"; export default configure(import.meta.dirname);"));
 }, A = async (e, t) => e.private ? await x(e, t) : { err: "'private' must be set to true to prevent accidental publishing; to pack for publishing please use mono publish" }, j = (t, n) => {
 	let r = [
 		"*.yml",
@@ -351,7 +351,7 @@ var O = (t) => {
 		let n = e[t];
 		if (typeof n != "string") continue;
 		let [r, i] = n.split("#", 2), a = r.toLowerCase();
-		a.startsWith("github:") && a.endsWith("/mono-dev") && (e[t] = r + "#ef064faf1c03b1a4987290aa30dac76098bee8b9");
+		a.startsWith("github:") && a.endsWith("/mono-dev") && (e[t] = r + "#715b578f2e27cced8804f8a2e6ade42cabaa5968");
 	}
 }, W = {
 	"install-cargo-extra-tools": "Install or upgrade extra tools needed for development using cargo onto the system",

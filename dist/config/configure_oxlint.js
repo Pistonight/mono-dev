@@ -2,11 +2,11 @@ import e from "node:path";
 import t from "node:fs";
 import n from "node:url";
 import { defineConfig as r } from "oxlint";
-import { v as i, y as a } from "../util.js";
-import { n as o } from "../project.js";
+import { y as i } from "../util.js";
+import { n as a } from "../project.js";
 // src/config/configure_oxlint.ts
-var s = () => {
-	let o = i(), s = e.dirname(o), u = JSON.parse(t.readFileSync(o, "utf-8")), d = a(u, "react"), f = (u["pistonight/mono-dev"] || {}).lib !== !1, p = c(s), m = [
+var o = (a) => {
+	let o = e.resolve(a), l = e.join(o, "package.json"), u = JSON.parse(t.readFileSync(l, "utf-8")), d = i(u, "react"), f = (u["pistonight/mono-dev"] || {}).lib !== !1, p = s(o), m = [
 		"eslint",
 		"typescript",
 		"unicorn",
@@ -18,7 +18,7 @@ var s = () => {
 			browser: p.browser,
 			node: p.node
 		},
-		ignorePatterns: l(u, s),
+		ignorePatterns: c(u, o),
 		options: {
 			typeAware: !0,
 			typeCheck: !1
@@ -115,7 +115,7 @@ var s = () => {
 			} : {}
 		}
 	});
-}, c = (e) => {
+}, s = (e) => {
 	let n = !1, r = !1;
 	for (let i of t.readdirSync(e)) {
 		if (r && n) break;
@@ -138,7 +138,7 @@ var s = () => {
 		browser: n,
 		node: r
 	};
-}, l = (e, n) => {
+}, c = (e, n) => {
 	let r = [
 		"./oxlint.config.*",
 		"**/*.js",
@@ -153,8 +153,8 @@ var s = () => {
 			r.push("./" + e);
 		}
 	} catch {}
-	let i = o(e, n);
+	let i = a(e, n);
 	for (let e of i) e.includes("tsconfig") || e.includes("oxlint.config") || e.startsWith("!") || (e.startsWith("/") ? r.push(`${e}`) : r.push(`**/${e}`));
 	return r;
 };
-export { s as configure };
+export { o as configure };

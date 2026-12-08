@@ -1,4 +1,4 @@
-export declare const configure: () => {
+export declare const configure: (projectDir: string) => {
     env: {
         builtin: true;
         browser: boolean;

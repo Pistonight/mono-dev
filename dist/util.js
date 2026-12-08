@@ -31,7 +31,7 @@ var a = Object.create, o = Object.defineProperty, s = Object.getOwnPropertyDescr
 		n = e, r = t.join(n, "package.json");
 	}
 	return t.resolve(r);
-}, x = () => "0.5.3", S = (e, t) => t.filter((t) => C(e, t)), C = (e, t) => !!(e.dependencies && t in e.dependencies || e.devDependencies && t in e.devDependencies || e.peerDependencies && t in e.peerDependencies || e.optionalDependencies && t in e.optionalDependencies || e.bundledDependencies && t in e.bundledDependencies), w = "[mono]", T = (...e) => console.log(w, ...e), E = (...e) => console.warn("\x1B[33m[mono]", ...e, "\x1B[0m"), D = (...e) => console.error("\x1B[31m[mono]", ...e, "\x1B[0m"), O = (e) => e.split("\r").map((e) => e.trimEnd()).join("\n"), k = (e, t) => {
+}, x = () => "0.5.4", S = (e, t) => t.filter((t) => C(e, t)), C = (e, t) => !!(e.dependencies && t in e.dependencies || e.devDependencies && t in e.devDependencies || e.peerDependencies && t in e.peerDependencies || e.optionalDependencies && t in e.optionalDependencies || e.bundledDependencies && t in e.bundledDependencies), w = "[mono]", T = (...e) => console.log(w, ...e), E = (...e) => console.warn("\x1B[33m[mono]", ...e, "\x1B[0m"), D = (...e) => console.error("\x1B[31m[mono]", ...e, "\x1B[0m"), O = (e) => e.split("\r").map((e) => e.trimEnd()).join("\n"), k = (e, t) => {
 	if (typeof e == "string") return e;
 	if (!e) return `${e}`;
 	if (typeof e == "object") {
