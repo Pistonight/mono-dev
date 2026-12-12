@@ -269,12 +269,14 @@ and configs to my projects.
 `vite.config.ts` at the root:
 ```typescript
 import { configure } from "mono-dev/app-build-config";
+import type { UserConfig } from "mono-dev/vite";
 
 // config options are referenced from pistonight/mono-dev options
 // in package.json
 
-// use configure just like defineConfig
-export default configure({
+// use configure just like defineConfig (the cast suppresses a TypeScript
+// error when vite is not a direct dependency)
+export default <UserConfig>configure({
     /** normal vite config here */
 });
 ```
@@ -287,7 +289,7 @@ Plugins are automatically added:
 Define vite types in `src/env.d.ts`:
 ```typescript
 /// <reference types="mono-dev/app-types" />
-/// <reference types="dom" />
+/// <reference lib="dom" />
 ```
 
 Use the `ecma:app-dev` and `ecma:app-build` tasks to execute vite
