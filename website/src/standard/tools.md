@@ -68,11 +68,17 @@ For TypeScript/ECMAScript (aka JS) projects:
 - Install NodeJS **v26** with PNPM: `pnpm i -g node@26`.
 - Some projects may also need [Bun](https://bun.com/docs/installation).
   You can either install it standalone or through PNPM: `pnpm i -g bun`
-- Install TypeScript and OxLint extension for VS Code, or if you use another editor,
+- Install TypeScript and Oxlint extension for VS Code, or if you use another editor,
   the corresponding TypeScript extension/plugin for that editor.
 
 > [!NOTE]
-> Some projects still use ESLint, but everything is being migrated to oxlint.
+> Some projects still use ESLint, but everything is being migrated to Oxlint.
+
+> [!TIP]
+> Oxlint type-aware checks can be slow in LSP. If you encounter performance issues with Oxlint LSP.
+> It's recommended that you set `"run": "onSave"` in Oxlint LSP config (the exact setting location
+> depends on the IDE). For some IDEs like Neovim, you also need to [turn off the `textDocument/diagnostic`
+> capability](https://github.com/Pistonite/shaft/blob/main/packages/registry/src/packages/nvim/config/lua/config/lsp/oxlint.lua)
 
 ## C/C++
 For C or C++ projects:
