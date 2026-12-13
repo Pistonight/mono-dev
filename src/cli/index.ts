@@ -30,7 +30,11 @@ export const main = async (args: string[]): Promise<never> => {
             return process.exit(await runCheck(["--config-only"]));
         }
         case "check": {
-            return process.exit(await runCheck(rest));
+            const startTime = Date.now();
+            const code = await runCheck(rest);
+            const elapsed = Math.floor(Date.now() - startTime);
+            console.log(`[debug] all: ${elapsed}ms)`);
+            return process.exit(code);
         }
         case "build": {
             return process.exit(await runBuild());
