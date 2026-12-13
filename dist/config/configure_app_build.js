@@ -64,7 +64,7 @@ var p = async (e) => {
 			};
 		} catch {}
 	}, a = n(".");
-	if (a || (a = n(".."), a) || (a = n("../.."), a)) return a;
+	if ((a ||= n("..")) || (a = n("../.."))) return a;
 	r("HTTPS key and cert not found, not using HTTPS.");
 };
 export { p as configure };

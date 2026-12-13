@@ -21,7 +21,7 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 					let o = d(e[a], t + l);
 					o !== void 0 && (r && (n += ",\n"), r = !0, n += i, n += " ".repeat(l), n += o);
 				}
-				return n += "\n", n += i, n += "]", n;
+				return n += "\n", n += i, n += "]";
 			}
 			break;
 		default: return;
@@ -33,7 +33,7 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 		let s = d(e[n[o]], t + l);
 		s !== void 0 && (a && (r += ",\n"), a = !0, r += i, r += " ".repeat(l), r += JSON.stringify(n[o]), r += ": ", r += s);
 	}
-	return r += "\n", r += i, r += "}", r;
+	return r += "\n", r += i, r += "}";
 }, f = (n, c, l = !1) => {
 	if (!c.exports) return { val: { exports: [] } };
 	if (typeof c.exports == "string") return { err: "'exports' must be the object form in order for types to be respected" };
