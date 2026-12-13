@@ -2,7 +2,6 @@ import path from "node:path";
 import fs from "node:fs";
 
 import { Application } from "typedoc";
-import { typedocThemeOxidePlugin } from "typedoc-theme-oxide-vendored";
 
 import { checkMonodevVersion, genPackageConfig, genTypeScriptConfig } from "#config";
 import { getProjectLocations, logError, SRC, type PackageJson } from "#util";
@@ -42,6 +41,7 @@ export const runDoc = async (args: string[]): Promise<number> => {
     }
 
     const tsconfig_path = path.join(rootDir, `tsconfig.${SRC}.json`);
+    const { typedocThemeOxidePlugin } = await import("typedoc-theme-oxide-vendored");
     const options = {
         // typedoc can parse .ts files in export directly
         entryPoints: exports.map(({ sourcePathAbs }) => sourcePathAbs),

@@ -71,7 +71,7 @@ var d = async (d) => {
 		let n = e[t];
 		if (typeof n != "string") continue;
 		let [r, i] = n.split("#", 2), a = r.toLowerCase();
-		a.startsWith("github:") && a.endsWith("/mono-dev") && (e[t] = r + "#2e9d1e9461c2ee43bef4603769a914f2c01a32d6");
+		a.startsWith("github:") && a.endsWith("/mono-dev") && (e[t] = r + "#8ec3c86f3f351ddeb70be5393babeeace943a453");
 	}
 };
 export { d as runPublish };
