@@ -11137,4 +11137,4 @@ var ep = class extends s {
 function tp(e) {
 	e.renderer.defineTheme("oxide", ep);
 }
-export { tp as typedocThemeOxidePlugin };
+export { tp as load };

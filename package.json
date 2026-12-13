@@ -1,6 +1,6 @@
 {
   "name": "mono-dev",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "description": "NPM module for mono-dev utilities",
   "type": "module",
   "dependencies": {
@@ -87,13 +87,18 @@
       "import": "./dist/rolldown.js",
       "types": "./dist/_dts_/src/rolldown.d.ts"
     },
-    "./oxlint-plugin": "./src/plugins/oxlint_monodev.js"
+    "./oxlint-plugin": "./src/plugins/oxlint_monodev.js",
+    "./typedoc-theme-oxide-vendored": {
+      "import": "./dist/vendored/typedoc-theme-oxide/dist/plugin/index.js",
+      "types": "./dist/_dts_/src/vendored/typedoc-theme-oxide/dist/plugin/index.d.ts"
+    }
   },
   "imports": {
     "#cli": "./dist/_dts_/src/cli/index.d.ts",
     "#config": "./dist/_dts_/src/config/index.d.ts",
     "#plugins": "./dist/_dts_/src/plugins/index.d.ts",
     "#project": "./dist/_dts_/src/project/index.d.ts",
-    "#util": "./dist/_dts_/src/util/index.d.ts"
+    "#util": "./dist/_dts_/src/util/index.d.ts",
+    "#vendored/typedoc-theme-oxide/dist/plugin": "./dist/_dts_/src/vendored/typedoc-theme-oxide/dist/plugin/index.d.ts"
   }
 }

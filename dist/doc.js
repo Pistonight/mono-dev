@@ -17,12 +17,12 @@ var l = async (l) => {
 	if ("err" in _) return s("failed to parse exports: " + _.err), 1;
 	let { exports: v } = _.val;
 	if (!v.length) return s("exports are empty, cannot generate doc"), 1;
-	let y = e.join(f, "tsconfig.src.json"), { typedocThemeOxidePlugin: b } = await import("./vendored/typedoc-theme-oxide/dist/plugin/index.js"), x = {
+	let y = e.join(f, "tsconfig.src.json"), b = {
 		entryPoints: v.map(({ sourcePathAbs: e }) => e),
 		entryPointStrategy: "resolve",
 		out: e.join(f, u ? "docs.json" : "docs"),
 		theme: "oxide",
-		plugin: [b],
+		plugin: ["mono-dev/typedoc-theme-oxide-vendored"],
 		tsconfig: y,
 		highlightLanguages: [
 			"typescript",
@@ -31,7 +31,7 @@ var l = async (l) => {
 			"bash",
 			"tsx"
 		]
-	}, S = await n.bootstrapWithPlugins(x), C = await S.convert();
-	return C ? (u ? await S.generateJson(C, x.out) : await S.generateDocs(C, x.out), 0) : (s("failed to process project with typedoc"), 61);
+	}, x = await n.bootstrapWithPlugins(b), S = await x.convert();
+	return S ? (u ? await x.generateJson(S, b.out) : await x.generateDocs(S, b.out), 0) : (s("failed to process project with typedoc"), 61);
 };
 export { l as runDoc };
