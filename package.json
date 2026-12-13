@@ -1,6 +1,6 @@
 {
     "name": "mono-dev",
-    "version": "0.5.8",
+    "version": "0.5.9",
     "description": "NPM module for mono-dev utilities",
     "private": true,
     "type": "module",
@@ -82,14 +82,16 @@
         "./lib-build-config": "./src/config/configure_lib_build.ts",
         "./app-build-config": "./src/config/configure_app_build.ts",
         "./rolldown": "./src/rolldown.ts",
-        "./oxlint-plugin": "./src/plugins/oxlint_monodev.js"
+        "./oxlint-plugin": "./src/plugins/oxlint_monodev.js",
+        "./typedoc-theme-oxide-vendored": "./src/vendored/typedoc-theme-oxide/dist/plugin/index.ts"
     },
     "imports": {
         "#cli": "./src/cli/index.ts",
         "#config": "./src/config/index.ts",
         "#plugins": "./src/plugins/index.ts",
         "#project": "./src/project/index.ts",
-        "#util": "./src/util/index.ts"
+        "#util": "./src/util/index.ts",
+        "#vendored/typedoc-theme-oxide/dist/plugin": "./src/vendored/typedoc-theme-oxide/dist/plugin/index.ts"
     },
     "pistonight/mono-dev": {
         "lib": "node",

@@ -1,1 +1,1 @@
-export { load as typedocThemeOxidePlugin } from "typedoc-theme-oxide";
+export { load } from "typedoc-theme-oxide";

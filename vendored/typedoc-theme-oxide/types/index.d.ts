@@ -1,2 +1,2 @@
 /* oxlint-disable */
-export function typedocThemeOxidePlugin(): any;
+export function load(): any;

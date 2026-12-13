@@ -41,14 +41,13 @@ export const runDoc = async (args: string[]): Promise<number> => {
     }
 
     const tsconfig_path = path.join(rootDir, `tsconfig.${SRC}.json`);
-    const { typedocThemeOxidePlugin } = await import("typedoc-theme-oxide-vendored");
     const options = {
         // typedoc can parse .ts files in export directly
         entryPoints: exports.map(({ sourcePathAbs }) => sourcePathAbs),
         entryPointStrategy: "resolve" as const,
         out: path.join(rootDir, json ? "docs.json" : "docs"),
         theme: "oxide",
-        plugin: [typedocThemeOxidePlugin],
+        plugin: ["mono-dev/typedoc-theme-oxide-vendored"],
         tsconfig: tsconfig_path,
         highlightLanguages: ["typescript", "css", "rust", "bash", "tsx"],
     };
