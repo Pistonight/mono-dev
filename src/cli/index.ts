@@ -1,12 +1,5 @@
 import { getMonodevVersion, logError } from "#util";
 
-import { runBuild } from "./build.ts";
-import { runCheck } from "./check.ts";
-import { runDoc } from "./doc.ts";
-import { runPublish } from "./publish.ts";
-import { runTaskfile } from "./taskfile.ts";
-import { runTest } from "./vitest.ts";
-
 export const main = async (args: string[]): Promise<never> => {
     if (!args.length) {
         logHelp();
@@ -27,30 +20,38 @@ export const main = async (args: string[]): Promise<never> => {
             return process.exit(0);
         }
         case "config": {
+            const { runCheck } = await import("./check.ts");
             return process.exit(await runCheck(["--config-only"]));
         }
         case "check": {
+            const { runCheck } = await import("./check.ts");
             return process.exit(await runCheck(rest));
         }
         case "build": {
+            const { runBuild } = await import("./build.ts");
             return process.exit(await runBuild());
         }
         case "test": {
+            const { runTest } = await import("./vitest.ts");
             return process.exit(await runTest(rest));
         }
         case "doc": {
+            const { runDoc } = await import("./doc.ts");
             return process.exit(await runDoc(rest));
         }
         case "taskfile": {
+            const { runTaskfile } = await import("./taskfile.ts");
             return process.exit(runTaskfile());
         }
         case "publish": {
             if (!rest.includes("--skip-build")) {
+                const { runBuild } = await import("./build.ts");
                 const buildErrorCode = await runBuild();
                 if (buildErrorCode) {
                     process.exit(buildErrorCode);
                 }
             }
+            const { runPublish } = await import("./publish.ts");
             return process.exit(await runPublish(rest));
         }
     }

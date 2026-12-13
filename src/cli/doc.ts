@@ -2,7 +2,7 @@ import path from "node:path";
 import fs from "node:fs";
 
 import { Application } from "typedoc";
-import { load as typedocThemeOxidePlugin } from "typedoc-theme-oxide";
+import { typedocThemeOxidePlugin } from "typedoc-theme-oxide-vendored";
 
 import { checkMonodevVersion, genPackageConfig, genTypeScriptConfig } from "#config";
 import { getProjectLocations, logError, SRC, type PackageJson } from "#util";

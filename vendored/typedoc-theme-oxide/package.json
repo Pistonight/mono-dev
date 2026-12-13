@@ -1,0 +1,25 @@
+{
+    "name": "typedoc-theme-oxide-vendored",
+    "version": "0.0.0",
+    "type": "module",
+    "devDependencies": {
+        "typedoc-theme-oxide": "^0.3.0",
+        "vite": "catalog:"
+    },
+    "peerDependencies": {
+        "typedoc": "^0.28.20"
+    },
+    "exports": {
+        ".": {
+            "import": "./dist/index.js",
+            "types": "./dist/_dts_/src/index.d.ts"
+        }
+    },
+    "pistonight/mono-dev": {
+        "lib": "node",
+        "sourcemap": false,
+        "compile": {
+            ".": "./src/index.ts"
+        }
+    }
+}

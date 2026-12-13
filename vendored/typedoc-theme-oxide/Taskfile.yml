@@ -1,0 +1,9 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Pre-bundle the dependency
+    cmds:
+      - pnpm exec vite build
+      - mkdir -p dist/_dts_/src
+      - cp types/index.d.ts dist/_dts_/src
