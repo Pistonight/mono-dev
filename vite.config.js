@@ -8,10 +8,13 @@ export default configure({
             output: {
                 // generate files without hash to minimize diffs
                 // when publishing through git
-                chunkFileNames: () => {
-                    // if (facadeModuleId?.includes("shikijs") || moduleIds.some((x) => x.includes("shikijs"))) {
-                    //     return "deps/shikijs/[name].js";
-                    // }
+                chunkFileNames: ({ facadeModuleId, moduleIds }) => {
+                    if (
+                        facadeModuleId?.includes("typedoc-theme-oxide") ||
+                        moduleIds.some((x) => x.includes("typedoc-theme-oxide"))
+                    ) {
+                        return "vendored/typedoc-theme-oxide/dist/plugin/index.js";
+                    }
                     return "[name].js";
                 },
             },

@@ -38,6 +38,7 @@ tasks:
         silent: true
       - node bin/mono.js build
       - node bin/mono.js config
+      - cp -RL vendored/typedoc-theme-oxide/node_modules/typedoc-theme-oxide/dist/assets dist/vendored/typedoc-theme-oxide/dist
 
   check:
     desc: Check style
@@ -66,7 +67,7 @@ tasks:
   package:
     desc: Package the package using publish --dry-run
     cmds:
-      - node bin/mono.js publish --dry-run
+      - node bin/mono.js publish --skip-build --dry-run
 
   publish:
     desc: Publish to the dist branch
@@ -76,7 +77,8 @@ tasks:
     cmds:
       - node bin/mono.js check
       - node bin/mono.js test run
-      - node bin/mono.js publish --dry-run
+      - task: build
+      - task: package
       - silent: true
         cmd: >
              rm -rf node_modules/.mono/publish;
