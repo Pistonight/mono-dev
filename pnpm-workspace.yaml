@@ -1,0 +1,5 @@
+catalog:
+  vite: ^8.4.2
+
+packages:
+- vendored/typedoc-theme-oxide
