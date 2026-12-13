@@ -2,7 +2,6 @@ import { getMonodevVersion, logError } from "#util";
 
 import { runBuild } from "./build.ts";
 import { runCheck } from "./check.ts";
-import { runConfig } from "./config.ts";
 import { runDoc } from "./doc.ts";
 import { runPublish } from "./publish.ts";
 import { runTaskfile } from "./taskfile.ts";
@@ -28,7 +27,7 @@ export const main = async (args: string[]): Promise<never> => {
             return process.exit(0);
         }
         case "config": {
-            return process.exit(await runConfig(rest));
+            return process.exit(await runCheck(["--config-only"]));
         }
         case "check": {
             return process.exit(await runCheck(rest));
