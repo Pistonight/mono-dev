@@ -1,5 +1,8 @@
 import fs from "node:fs";
+import fs_promises from "node:fs/promises";
 import path from "node:path";
+
+import type { Result } from "./result.ts";
 
 export interface PackageJson {
     private?: true;
@@ -196,4 +199,27 @@ export const splitOnce = (input: string, sep: string): [string, string | undefin
         return [input, undefined];
     }
     return [input.substring(0, i), input.substring(i + 1)];
+};
+
+/** write a file, return true if changed */
+export const writeChanged = async (
+    filePath: string,
+    data: string,
+): Promise<Result<boolean, string>> => {
+    data = normalizeLineEnds(data);
+    try {
+        const current = await fs_promises.readFile(filePath, "utf8");
+        if (current === data) {
+            return { val: false };
+        }
+    } catch {
+        // current file cannot be read - overwrite
+    }
+    try {
+        await fs_promises.writeFile(filePath, data);
+    } catch (e) {
+        console.error(e);
+        return { err: `failed to write file: ${filePath}` };
+    }
+    return { val: true };
 };

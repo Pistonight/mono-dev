@@ -1,3 +1,4 @@
+import type { Result } from "./result.ts";
 export interface PackageJson {
     private?: true;
     version?: string;
@@ -112,3 +113,5 @@ export declare const logWarn: (...args: unknown[]) => void;
 export declare const logError: (...args: unknown[]) => void;
 export declare const normalizeLineEnds: (content: string) => string;
 export declare const splitOnce: (input: string, sep: string) => [string, string | undefined];
+/** write a file, return true if changed */
+export declare const writeChanged: (filePath: string, data: string) => Promise<Result<boolean, string>>;

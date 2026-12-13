@@ -2,9 +2,28 @@ import fs_promises from "node:fs/promises";
 import fs from "node:fs";
 import path from "node:path";
 
-import { DTS, normalizeLineEnds, type PackageJson, stringifySorted, logWarn, logInfo } from "#util";
+import {
+    DTS,
+    type PackageJson,
+    stringifySorted,
+    logWarn,
+    logInfo,
+    type Result,
+    writeChanged,
+    type Void,
+} from "#util";
 
-export const genTypeScriptConfig = async (packageJson: PackageJson) => {
+export interface TypeScriptConfigOutput {
+    changed: boolean;
+    projectCount: number;
+    nonTsDirectories: string[];
+}
+
+export const genTypeScriptConfig = async (
+    packageJson: PackageJson,
+): Promise<Result<TypeScriptConfigOutput, string>> => {
+    let changed = false;
+
     const existingTsConfigs = new Set<string>();
     const tsDirectories: string[] = [];
     const rootFiles: string[] = [];
@@ -71,7 +90,7 @@ export const genTypeScriptConfig = async (packageJson: PackageJson) => {
         existingTsConfigsToRemove.delete(`tsconfig.${dir}__${DTS}.json`);
     });
 
-    const directoryPromises = tsDirectories.map(async (dir) => {
+    const directoryPromises: Promise<Void<string>>[] = tsDirectories.map(async (dir) => {
         const tsconfig = `tsconfig.${dir}.json`;
         // the tsconfig only depends on the dir name,
         // we should never need to regenerate it
@@ -83,11 +102,19 @@ export const genTypeScriptConfig = async (packageJson: PackageJson) => {
             },
             include: [dir],
         };
-        await fs_promises.writeFile(
-            tsconfig,
-            normalizeLineEnds(stringifySorted(tsconfigContent) || ""),
-        );
+        const result = await writeChanged(tsconfig, stringifySorted(tsconfigContent) || "");
+        if (result.err) {
+            return result;
+        }
+        if (result.val) {
+            changed = true;
+        }
+        return {};
     });
+
+    if (existingTsConfigsToRemove.size) {
+        changed = true;
+    }
 
     const removeExisting = (async () => {
         for (const tsconfig of existingTsConfigsToRemove) {
@@ -106,16 +133,24 @@ export const genTypeScriptConfig = async (packageJson: PackageJson) => {
             },
             include: rootFiles,
         };
-        await fs_promises.writeFile(
-            tsconfig,
-            normalizeLineEnds(stringifySorted(tsconfigContent) || ""),
-        );
+        const result = await writeChanged(tsconfig, stringifySorted(tsconfigContent) || "");
+        if (result.err) {
+            return result;
+        }
+        if (result.val) {
+            changed = true;
+        }
     }
 
     const projectCount = rootFiles.length + tsDirectories.length;
 
     await removeExisting;
-    await Promise.all(directoryPromises);
+    const directoryResults = await Promise.all(directoryPromises);
+    for (const result of directoryResults) {
+        if (result.err) {
+            return result;
+        }
+    }
 
     if (projectCount) {
         const references = tsDirectories.map((dir) => ({
@@ -126,26 +161,26 @@ export const genTypeScriptConfig = async (packageJson: PackageJson) => {
         }
         const tsconfig = "tsconfig.json";
 
-        // /** @type {any} */
-        // let packageTsConfig = packageJson.tsconfig || {};
-
         const tsconfigContent = {
             compilerOptions: {},
-            // ...packageTsConfig,
             files: [],
             references,
         };
-        await fs_promises.writeFile(
-            tsconfig,
-            normalizeLineEnds(stringifySorted(tsconfigContent) || ""),
-        );
+        const result = await writeChanged(tsconfig, stringifySorted(tsconfigContent) || "");
+        if (result.err) {
+            return result;
+        }
+        if (result.val) {
+            changed = true;
+        }
     } else {
         if (fs.existsSync("tsconfig.json")) {
+            changed = true;
             logInfo("removing tsconfig.json");
             await fs_promises.unlink("tsconfig.json");
         }
     }
-    return { projectCount, nonTsDirectories };
+    return { val: { changed, projectCount, nonTsDirectories } };
 };
 const DEFAULT_TSCONFIG = {
     /* https://aka.ms/tsconfig */

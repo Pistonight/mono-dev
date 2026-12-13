@@ -7,7 +7,7 @@ import o from "eslint-plugin-react-hooks";
 import s from "eslint-plugin-react-refresh";
 import c from "typescript-eslint";
 import { v as l, y as u } from "../util.js";
-import { n as d } from "../project.js";
+import { a as d } from "../project.js";
 // src/config/configure_eslint.ts
 var f = () => {
 	let d = l(), f = e.dirname(d), g = JSON.parse(t.readFileSync(d, "utf-8")), _ = u(g, "react"), v = (g["pistonight/mono-dev"] || {}).lib !== !1;

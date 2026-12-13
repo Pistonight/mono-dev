@@ -3,7 +3,7 @@ import t from "node:fs";
 import n from "node:url";
 import { defineConfig as r } from "oxlint";
 import { y as i } from "../util.js";
-import { n as a } from "../project.js";
+import { a } from "../project.js";
 // src/config/configure_oxlint.ts
 var o = (a) => {
 	let o = e.resolve(a), l = e.join(o, "package.json"), u = JSON.parse(t.readFileSync(l, "utf-8")), d = i(u, "react"), f = (u["pistonight/mono-dev"] || {}).lib !== !1, p = s(o), m = [

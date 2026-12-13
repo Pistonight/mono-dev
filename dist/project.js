@@ -104,12 +104,21 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 	}
 	let a = n["pistonight/mono-dev"]?.nocheck;
 	return a && i.push(...a), i;
-}, m = async (t, n) => {
+}, m = async (e, t) => {
+	let n = await h(e, t);
+	return n.val ? await v(_(n.val, e), e, t) : n;
+}, h = async (t, n) => {
 	let r = t["pistonight/mono-dev"] || {};
-	if ("importmap" in r && r.importmap === !1) return {};
-	let i = await h(e.dirname(e.resolve(n)));
-	return i.err ? i : await g(i.val, t, n);
-}, h = async (n) => {
+	if ("importmap" in r && r.importmap === !1) return { val: {
+		enabled: !1,
+		importMap: {}
+	} };
+	let i = await g(e.dirname(e.resolve(n)));
+	return i.val ? { val: {
+		enabled: !0,
+		importMap: i.val
+	} } : i;
+}, g = async (n) => {
 	let r = [], i = e.join(n, "src"), a = (e) => e.replace(/[\\/]+$/, "");
 	try {
 		let e = await c.readdir(i);
@@ -137,27 +146,43 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 		} catch {}
 	}
 	return { val: o };
-}, g = async (e, t, r) => {
-	let i = d(e, 4);
-	if (t.imports && d(t.imports, 4) === i) return s("subpath import mapping is up-to-date"), {};
-	let a = (await c.readFile(r, "utf-8")).trim(), o = a.split("\n").map((e) => e.trimEnd()), l, f, p;
-	if (l = o.indexOf("    \"imports\": {"), l !== -1) {
-		if (f = o.indexOf("    },", l + 1), f === -1) {
-			if (f = o.indexOf("    }", l + 1), f === -1) return { err: "failed to edit 'imports' in package.json: cannot find end of 'imports' field. Please delete the field manually and retry" };
+}, _ = (e, t) => {
+	if (!e.enabled) return {
+		enabled: !1,
+		isUpToDate: !0,
+		importMap: {}
+	};
+	let n = d(e.importMap, 4);
+	return t.imports && d(t.imports, 4) === n ? {
+		enabled: !0,
+		isUpToDate: !0,
+		importMap: e.importMap
+	} : {
+		enabled: !0,
+		isUpToDate: !1,
+		importMap: e.importMap
+	};
+}, v = async (e, t, i) => {
+	if (!e.enabled) return r("auto subpath import mapping is disabled"), {};
+	if (e.isUpToDate) return {};
+	let a = d(e.importMap, 4), o = (await c.readFile(i, "utf-8")).trim(), s = o.split("\n").map((e) => e.trimEnd()), l, f, p;
+	if (l = s.indexOf("    \"imports\": {"), l !== -1) {
+		if (f = s.indexOf("    },", l + 1), f === -1) {
+			if (f = s.indexOf("    }", l + 1), f === -1) return { err: "failed to edit 'imports' in package.json: cannot find end of 'imports' field. Please delete the field manually and retry" };
 			p = !0;
 		} else p = !1;
-	} else l = o.indexOf("    \"imports\": {}"), l === -1 ? (l = o.indexOf("    \"imports\": {},"), l === -1 ? (l = f = -1, p = !1) : (f = l, p = !1)) : (f = l, p = !0);
+	} else l = s.indexOf("    \"imports\": {}"), l === -1 ? (l = s.indexOf("    \"imports\": {},"), l === -1 ? (l = f = -1, p = !1) : (f = l, p = !1)) : (f = l, p = !0);
 	if (l === -1 && "imports" in t) return { err: "failed to edit 'imports' in package.json: cannot locate 'imports' field. Please delete the field manually and retry" };
 	let m;
 	if (l !== -1) {
 		let t = p ? "" : ",";
-		e ? o.splice(l, f - l + 1, `    "imports": ${i}${t}`) : o.splice(l, f - l + 1), m = n(o.join("\n"));
+		e ? s.splice(l, f - l + 1, `    "imports": ${a}${t}`) : s.splice(l, f - l + 1), m = n(s.join("\n"));
 	} else if (e) {
-		let e = a.endsWith("}") ? a.substring(0, a.length - 1) : a;
-		m = n(e.trimEnd() + `,\n    "imports": ${i}\n}`);
-	} else return s("subpath import mapping is up-to-date"), {};
+		let e = o.endsWith("}") ? o.substring(0, o.length - 1) : o;
+		m = n(e.trimEnd() + `,\n    "imports": ${a}\n}`);
+	} else return {};
 	let h = { ...t };
-	e ? h.imports = e : delete h.imports;
+	e ? h.imports = e.importMap : delete h.imports;
 	let g = n(u(h) || "");
 	try {
 		let e = n(u(JSON.parse(m)) || "");
@@ -168,6 +193,6 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 	} catch {
 		return { err: "failed to edit 'imports' in package.json: failed to edit 'imports': content is not valid JSON after editing. Please delete the field manually and retry" };
 	}
-	return await c.writeFile(r, m), e ? t.imports = e : delete t.imports, s("updated subpath import mapping"), {};
+	return await c.writeFile(i, m), e ? t.imports = e.importMap : delete t.imports, r("updated subpath import mapping"), {};
 };
-export { u as i, p as n, f as r, m as t };
+export { p as a, v as i, m as n, f as o, h as r, u as s, _ as t };

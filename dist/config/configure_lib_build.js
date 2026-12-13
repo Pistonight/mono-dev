@@ -2,7 +2,7 @@ import e from "node:path";
 import t from "node:fs";
 import { defineConfig as n } from "vite";
 import { S as r, b as i, v as a, x as o } from "../util.js";
-import { r as s } from "../project.js";
+import { o as s } from "../project.js";
 import { a as c, i as l, n as u, r as d } from "../gen_vite.js";
 // src/config/configure_lib_build.ts
 var f = async (e) => {

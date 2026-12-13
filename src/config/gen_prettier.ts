@@ -1,10 +1,12 @@
-import fs from "node:fs";
 import path from "node:path";
 
 import { getIgnoreConfig } from "#project";
-import { normalizeLineEnds, type PackageJson } from "#util";
+import { type Result, type PackageJson, writeChanged } from "#util";
 
-export const genPrettierConfig = (packageJson: PackageJson, rootDir: string) => {
+export const genPrettierConfig = async (
+    packageJson: PackageJson,
+    rootDir: string,
+): Promise<Result<boolean, string>> => {
     const ignore = [
         "*.yml",
         "*.yaml",
@@ -22,5 +24,5 @@ export const genPrettierConfig = (packageJson: PackageJson, rootDir: string) => 
         }
         ignore.push(line);
     }
-    fs.writeFileSync(path.join(rootDir, ".prettierignore"), normalizeLineEnds(ignore.join("\n")));
+    return await writeChanged(path.join(rootDir, ".prettierignore"), ignore.join("\n"));
 };

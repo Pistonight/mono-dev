@@ -21,7 +21,11 @@ export const runDoc = async (args: string[]): Promise<number> => {
         return 1;
     }
     const ts = await genTypeScriptConfig(packageJson);
-    if (!ts.projectCount) {
+    if ("err" in ts) {
+        logError("failed to config typescript: " + ts.err);
+        return 1;
+    }
+    if (!ts.val.projectCount) {
         logError("no typescript directory, cannot generate doc");
         return 1;
     }
