@@ -6,20 +6,30 @@ import {
     checkMonodevVersion,
     genEslintConfig,
     genOxlintConfig,
-    genPackageConfig,
     genPrettierConfig,
     genTypeScriptConfig,
+    type TypeScriptConfigOutput,
+    validatePackageConfig,
 } from "#config";
 import {
+    errstr,
     executeESLint,
     executeOxlint,
     executeTsc,
     getProjectLocations,
     logError,
     logInfo,
+    logWarn,
     MONO_DEV_PATH,
+    type Result,
     type PackageJson,
 } from "#util";
+import {
+    checkSubpathImports,
+    loadSubpathImports,
+    type SubpathImportsChecked,
+    writeSubpathImports,
+} from "#project";
 
 export const runCheck = async (args: string[]): Promise<number> => {
     const { packageJsonPath, rootDir, cacheDir } = getProjectLocations();
@@ -27,66 +37,218 @@ export const runCheck = async (args: string[]): Promise<number> => {
     const packageJson: PackageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
 
     const useOxlint = packageJson["pistonight/mono-dev"]?.oxlint;
+    const fix = args.includes("--fix") || args.includes("-f");
+    const configOnly = args.includes("--config-only");
 
-    const result = await genPackageConfig(packageJson, packageJsonPath);
-    if ("err" in result) {
-        logError(`failed to config package: ` + result.err);
+    const validateResult = validatePackageConfig(packageJson);
+    if (validateResult.err) {
+        logError(`failed to validate package: ` + validateResult.err);
         return 1;
     }
-    const ts = await genTypeScriptConfig(packageJson);
-    if (ts.projectCount) {
-        if (useOxlint) {
-            genOxlintConfig(rootDir);
-        } else {
-            genEslintConfig(rootDir);
-        }
-    }
-    genPrettierConfig(packageJson, rootDir);
 
-    const fix = args.includes("--fix") || args.includes("-f");
-    if (fix) {
-        // typeck can happen first now that it's implemented
-        // in a native language and fast
-        if (!runTypeck(rootDir)) {
-            return 31;
-        }
-        // in fix we need to run prettier first because it might
-        // change eslint directives
-        if (!runPrettier(rootDir, cacheDir, fix)) {
-            return 51;
-        }
-        if (useOxlint) {
-            if (!runOxlint(rootDir, fix)) {
-                return 41;
-            }
-        } else {
-            if (!runEslint(rootDir, cacheDir, fix)) {
-                return 41;
-            }
-        }
-    } else {
-        // typeck can happen first now that it's implemented
-        // in a native language and fast
-        if (!runTypeck(rootDir)) {
-            return 31;
-        }
-        // in check we can run eslint first because if prettier
-        // also pass, it's not going to change eslint ignore directives
-        if (useOxlint) {
-            if (!runOxlint(rootDir, fix)) {
-                return 41;
-            }
-        } else {
-            if (!runEslint(rootDir, cacheDir, fix)) {
-                return 41;
-            }
-        }
-        if (!runPrettier(rootDir, cacheDir, fix)) {
-            return 51;
-        }
-    }
+    const configPromise = (async () => {
+        const configStartTime = Date.now();
 
-    return 0;
+        const subpathPromise: Promise<Result<SubpathImportsChecked, string>> = (async () => {
+            try {
+                const result = await loadSubpathImports(packageJson, packageJsonPath);
+                if (!result.val) {
+                    return result;
+                }
+                const checked = checkSubpathImports(result.val, packageJson);
+                return { val: checked };
+            } catch (e) {
+                console.error(e);
+                return { err: errstr(e) };
+            }
+        })();
+        const tslintConfigPromise: Promise<Result<TypeScriptConfigOutput, string>> = (async () => {
+            try {
+                const result = await genTypeScriptConfig(packageJson);
+                if (!result.val) {
+                    return result;
+                }
+                const ts = result.val;
+                let changed = ts.changed;
+                if (ts.projectCount) {
+                    if (useOxlint) {
+                        const oxlintResult = await genOxlintConfig(rootDir);
+                        if (oxlintResult.err) {
+                            return oxlintResult;
+                        }
+                        if (oxlintResult.val) {
+                            changed = true;
+                        }
+                    } else {
+                        try {
+                            genEslintConfig(rootDir);
+                        } catch (e) {
+                            return { err: errstr(e) };
+                        }
+                        changed = true;
+                    }
+                }
+                ts.changed = changed;
+                return { val: ts };
+            } catch (e) {
+                console.error(e);
+                return { err: errstr(e) };
+            }
+        })();
+        const fmtConfigPromise = (async () => {
+            try {
+                return await genPrettierConfig(packageJson, rootDir);
+            } catch (e) {
+                console.error(e);
+                return { err: errstr(e) };
+            }
+        })();
+
+        const [subpathResult, tsConfigResult, fmtConfigResult] = await Promise.all([
+            subpathPromise,
+            tslintConfigPromise,
+            fmtConfigPromise,
+        ]);
+
+        let ok = true;
+        if (!subpathResult.val) {
+            logError(`failed to generate subpath: ` + subpathResult.err);
+            ok = false;
+        }
+        if (tsConfigResult.err) {
+            logError(`failed to generate ts/lint config: ` + tsConfigResult.err);
+            ok = false;
+        }
+        if (fmtConfigResult.err) {
+            logError(`failed to generate fmt config: ` + tsConfigResult.err);
+            ok = false;
+        }
+        const configTime = Math.floor(Date.now() - configStartTime);
+        if (!ok) {
+            return {
+                ok: false,
+                changed: true,
+                subpath: {},
+                configTime,
+            } as const;
+        }
+        const subpath = subpathResult.val as SubpathImportsChecked;
+        const tsConfig = tsConfigResult.val as TypeScriptConfigOutput;
+        const fmtConfigChanged = fmtConfigResult.val as boolean;
+        const changed = !subpath.isUpToDate || tsConfig.changed || fmtConfigChanged;
+
+        return {
+            ok: true,
+            changed,
+            subpath,
+            tsConfig,
+            configTime,
+        } as const;
+    })();
+
+    let configDone: Awaited<typeof configPromise> | undefined;
+    const waitForConfig = async (printTime: boolean) => {
+        if (!configDone) {
+            const configRealStartTime = Date.now();
+            const config = await configPromise;
+            configDone = config;
+            if (config.ok) {
+                const result = await writeSubpathImports(
+                    config.subpath,
+                    packageJson,
+                    packageJsonPath,
+                );
+                if (result.err) {
+                    logError(`failed to update subpath imports: ${result.err}`);
+                    configDone = {
+                        ok: false,
+                        changed: true,
+                        subpath: {},
+                        configTime: config.configTime,
+                    };
+                }
+            }
+            if (printTime) {
+                const configRealTime = Math.floor(Date.now() - configRealStartTime);
+                logInfo(`config done (${configRealTime}ms; user ${config.configTime}ms)`);
+            }
+        }
+        if (!configDone.ok) {
+            return "error";
+        }
+        if (configDone.changed) {
+            return "changed";
+        }
+        return "ok";
+    };
+
+    const doRun = () => {
+        try {
+            // typeck can always happen first now that it's implemented
+            // in a native language and fast
+            if (!runTypeck(rootDir)) {
+                return 31;
+            }
+
+            if (fix) {
+                // in fix we need to run prettier first because it might
+                // change eslint directives
+                if (!runPrettier(rootDir, cacheDir, fix)) {
+                    return 51;
+                }
+                if (useOxlint) {
+                    if (!runOxlint(rootDir, fix)) {
+                        return 41;
+                    }
+                } else {
+                    if (!runEslint(rootDir, cacheDir, fix)) {
+                        return 41;
+                    }
+                }
+            } else {
+                // in check we can run eslint first because if prettier
+                // also pass, it's not going to change eslint ignore directives
+                if (useOxlint) {
+                    if (!runOxlint(rootDir, fix)) {
+                        return 41;
+                    }
+                } else {
+                    if (!runEslint(rootDir, cacheDir, fix)) {
+                        return 41;
+                    }
+                }
+                if (!runPrettier(rootDir, cacheDir, fix)) {
+                    return 51;
+                }
+            }
+        } catch (e) {
+            console.error(e);
+            logError(`execution error: ${errstr(e)}`);
+            return 71;
+        }
+
+        return 0;
+    };
+
+    // run before config is ready, so if the config is already up-to-date, it's faster
+    const firstResult = configOnly ? 0 : doRun();
+    const configResult = await waitForConfig(firstResult === 0);
+    if (configResult === "ok") {
+        // config didn't change, first run is the result
+        return firstResult;
+    }
+    if (configResult === "error") {
+        logError(
+            "there were config errors; run `pnpm exec mono config` to only run the config stage!",
+        );
+        return 21;
+    }
+    if (configOnly) {
+        return 0;
+    }
+    logWarn("config changed, automatically rerunning the check!");
+    // config changed, rerun the check
+    return doRun();
 };
 
 const runTypeck = (rootDir: string): boolean => {

@@ -4,28 +4,67 @@ import fs_promises from "node:fs/promises";
 
 // note: not using subpath imports because they won't work in bootstrap
 // if package.json does not already have the correct exports
-import { normalizeLineEnds, type PackageJson, SRC, logInfo } from "../util/misc.ts";
+import { normalizeLineEnds, type PackageJson, SRC, logWarn } from "../util/misc.ts";
 import type { Result, Void } from "../util/result.ts";
 import { stringifySortedIndent, stringifySorted } from "../util/json.ts";
 
+/** Load, check, and update subpath imports if needed */
 export const ensureSubpathImports = async (
     packageJson: PackageJson,
     jsonPath: string,
 ): Promise<Void<string>> => {
+    const mappings = await loadSubpathImports(packageJson, jsonPath);
+    if (!mappings.val) {
+        return mappings;
+    }
+    const mappingsChecked = checkSubpathImports(mappings.val, packageJson);
+    return await writeSubpathImports(mappingsChecked, packageJson, jsonPath);
+};
+
+export interface SubpathImports {
+    /** If zapping imports is enabled */
+    enabled: boolean;
+    /** Map representing 'imports' in package.json */
+    importMap: Record<string, string>;
+}
+
+export interface SubpathImportsChecked {
+    /** If zapping imports is enabled */
+    enabled: boolean;
+    /** Map representing 'imports' in package.json */
+    importMap: Record<string, string>;
+    /** If the current package.json is up-to-date */
+    isUpToDate: boolean;
+}
+
+export const loadSubpathImports = async (
+    packageJson: PackageJson,
+    jsonPath: string,
+): Promise<Result<SubpathImports, string>> => {
     const options = packageJson["pistonight/mono-dev"] || {};
     if ("importmap" in options) {
         if (options.importmap === false) {
-            return {};
+            return {
+                val: {
+                    enabled: false,
+                    importMap: {},
+                },
+            };
         }
     }
     const mappings = await createSubpathImports(path.dirname(path.resolve(jsonPath)));
-    if (mappings.err) {
-        return mappings;
+    if (mappings.val) {
+        return {
+            val: {
+                enabled: true,
+                importMap: mappings.val,
+            },
+        };
     }
-    return await writeSubpathImports(mappings.val, packageJson, jsonPath);
+    return mappings;
 };
 
-/** Create import mapping from `#` */
+/** Create import mapping from directory structure */
 const createSubpathImports = async (
     root: string,
 ): Promise<Result<Record<string, string>, string>> => {
@@ -78,6 +117,36 @@ const createSubpathImports = async (
     return { val: mappings };
 };
 
+/** Check if subpath imports are up-to-date */
+export const checkSubpathImports = (
+    mappings: SubpathImports,
+    packageJson: PackageJson,
+): SubpathImportsChecked => {
+    if (!mappings.enabled) {
+        return {
+            enabled: false,
+            isUpToDate: true,
+            importMap: {},
+        };
+    }
+    const newImports = stringifySortedIndent(mappings.importMap, 4);
+    if (packageJson.imports) {
+        const currentImports = stringifySortedIndent(packageJson.imports, 4);
+        if (currentImports === newImports) {
+            return {
+                enabled: true,
+                isUpToDate: true,
+                importMap: mappings.importMap,
+            };
+        }
+    }
+    return {
+        enabled: true,
+        isUpToDate: false,
+        importMap: mappings.importMap,
+    };
+};
+
 /**
  * Write the mappings to the import field of package.json
  *
@@ -85,19 +154,20 @@ const createSubpathImports = async (
  * @param {Record<string, unknown>} packageJson current package.json object, will be modified
  * @param {string} jsonPath path of package.json
  */
-const writeSubpathImports = async (
-    mappings: Record<string, string> | undefined,
+export const writeSubpathImports = async (
+    mappings: SubpathImportsChecked,
     packageJson: PackageJson,
     jsonPath: string,
 ): Promise<Void<string>> => {
-    const newImports = stringifySortedIndent(mappings, 4);
-    if (packageJson.imports) {
-        const currentImports = stringifySortedIndent(packageJson.imports, 4);
-        if (currentImports === newImports) {
-            logInfo("subpath import mapping is up-to-date");
-            return {};
-        }
+    if (!mappings.enabled) {
+        logWarn("auto subpath import mapping is disabled");
+        return {};
     }
+    if (mappings.isUpToDate) {
+        // logInfo("subpath import mapping is up-to-date");
+        return {};
+    }
+    const newImports = stringifySortedIndent(mappings.importMap, 4);
     const oldContent = (await fs_promises.readFile(jsonPath, "utf-8")).trim();
     const currentLines = oldContent.split("\n").map((x) => x.trimEnd());
 
@@ -167,7 +237,7 @@ const writeSubpathImports = async (
                 oldContentWithoutClosing.trimEnd() + `,\n    "imports": ${newImports}\n}`,
             );
         } else {
-            logInfo("subpath import mapping is up-to-date");
+            // logInfo("subpath import mapping is up-to-date");
             return {};
         }
     }
@@ -175,7 +245,7 @@ const writeSubpathImports = async (
     if (!mappings) {
         delete packageJsonCopy.imports;
     } else {
-        packageJsonCopy.imports = mappings;
+        packageJsonCopy.imports = mappings.importMap;
     }
     const expectedContent = normalizeLineEnds(stringifySorted(packageJsonCopy) || "");
     try {
@@ -196,8 +266,8 @@ const writeSubpathImports = async (
     if (!mappings) {
         delete packageJson.imports;
     } else {
-        packageJson.imports = mappings;
+        packageJson.imports = mappings.importMap;
     }
-    logInfo("updated subpath import mapping");
+    logWarn("updated subpath import mapping");
     return {};
 };
