@@ -77,6 +77,19 @@ export declare const configure: (projectDir: string) => {
         "typescript/no-unsafe-argument": "error";
         "typescript/no-unsafe-return": "error";
         "typescript/no-unsafe-unary-minus": "error";
+        "no-restricted-globals"?: ["error", {
+            globals: {
+                name: string;
+                message: string;
+            }[];
+            checkGlobalObject: true;
+        }] | undefined;
+        "no-restricted-imports"?: ["error", {
+            paths: {
+                name: string;
+                message: string;
+            }[];
+        }] | undefined;
         "typescript/consistent-type-definitions"?: ["warn", "interface"] | undefined;
         "mono-dev/no-param-destructure"?: "warn" | undefined;
         "mono-dev/no-keyof-typeof-alias"?: "warn" | undefined;

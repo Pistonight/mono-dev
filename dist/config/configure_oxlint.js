@@ -6,24 +6,39 @@ import { y as i } from "../util.js";
 import { a } from "../project.js";
 // src/config/configure_oxlint.ts
 var o = (a) => {
-	let o = e.resolve(a), l = e.join(o, "package.json"), u = JSON.parse(t.readFileSync(l, "utf-8")), d = i(u, "react"), f = (u["pistonight/mono-dev"] || {}).lib !== !1, p = s(o), m = [
+	let o = e.resolve(a), l = e.join(o, "package.json"), u = JSON.parse(t.readFileSync(l, "utf-8")), d = i(u, "react"), f = u["pistonight/mono-dev"] || {}, p = f.lib !== !1, m = f.lib === "node", h = s(o), g = [
 		"eslint",
 		"typescript",
 		"unicorn",
 		"jsdoc"
 	];
-	return d && m.push("react"), r({
+	d && g.push("react");
+	let _ = [], v = [];
+	if (!m) {
+		let e = "Buffer is Node-only; Set lib: \"node\" in pistonight/mono-dev config in package.json, or use an alternative";
+		_.push({
+			name: "Buffer",
+			message: e
+		}), v.push({
+			name: "buffer",
+			message: e
+		}, {
+			name: "node:buffer",
+			message: e
+		});
+	}
+	return r({
 		env: {
 			builtin: !0,
-			browser: p.browser,
-			node: p.node
+			browser: h.browser,
+			node: h.node
 		},
 		ignorePatterns: c(u, o),
 		options: {
 			typeAware: !0,
 			typeCheck: !1
 		},
-		plugins: m,
+		plugins: g,
 		jsPlugins: [{
 			name: "mono-dev",
 			specifier: n.fileURLToPath(import.meta.resolve("mono-dev/oxlint-plugin"))
@@ -79,7 +94,12 @@ var o = (a) => {
 			"typescript/no-unsafe-argument": "error",
 			"typescript/no-unsafe-return": "error",
 			"typescript/no-unsafe-unary-minus": "error",
-			...f ? {
+			..._.length > 0 ? { "no-restricted-globals": ["error", {
+				globals: _,
+				checkGlobalObject: !0
+			}] } : {},
+			...v.length > 0 ? { "no-restricted-imports": ["error", { paths: v }] } : {},
+			...p ? {
 				"typescript/consistent-type-definitions": ["warn", "interface"],
 				"mono-dev/no-param-destructure": "warn",
 				"mono-dev/no-keyof-typeof-alias": "warn"
