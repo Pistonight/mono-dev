@@ -19,11 +19,27 @@ export const configure = (
     const enableReact = hasDependency(packageJson, "react");
     const monodevOptions = packageJson["pistonight/mono-dev"] || {};
     const isLib = !(monodevOptions.lib === false);
+    const isNodeLib = monodevOptions.lib === "node";
 
     const env = findEnvironments(rootDir);
     const plugins: OxlintConfig["plugins"] = ["eslint", "typescript", "unicorn", "jsdoc"];
     if (enableReact) {
         plugins.push("react");
+    }
+
+    const noRestrictedGlobals: { name: string; message: string }[] = [];
+    const noRestrictedImportPaths: { name: string; message: string }[] = [];
+    if (!isNodeLib) {
+        const bufferMessage =
+            'Buffer is Node-only; Set lib: "node" in pistonight/mono-dev config in package.json, or use an alternative';
+        // when writing non-node-only libraries,
+        // we need to ensure some common Node-only stuff aren't used
+        // (especially since there might be test code that requires node
+        noRestrictedGlobals.push({ name: "Buffer", message: bufferMessage });
+        noRestrictedImportPaths.push(
+            { name: "buffer", message: bufferMessage },
+            { name: "node:buffer", message: bufferMessage },
+        );
     }
 
     const config = defineConfig({
@@ -127,6 +143,23 @@ export const configure = (
             // this makes the first code action of undefined variables the disable
             // rather than import which is a little bit annoying
             // "typescript/no-unsafe-call": "error",
+
+            ...(noRestrictedGlobals.length > 0
+                ? {
+                      "no-restricted-globals": [
+                          "error",
+                          {
+                              globals: noRestrictedGlobals,
+                              checkGlobalObject: true,
+                          },
+                      ],
+                  }
+                : {}),
+            ...(noRestrictedImportPaths.length > 0
+                ? {
+                      "no-restricted-imports": ["error", { paths: noRestrictedImportPaths }],
+                  }
+                : {}),
 
             ...(isLib
                 ? {
