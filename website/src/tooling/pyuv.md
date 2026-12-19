@@ -68,7 +68,7 @@ magoo install https://github.com/Pistonight/mono-dev mono-dev --branch main --na
 
     includes:
       pyuv:
-        taskfile: ./mono-dev/task/ecma.yaml
+        taskfile: ./mono-dev/task/pyuv.yaml
         internal: true
         optional: true
 
