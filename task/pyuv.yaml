@@ -27,12 +27,12 @@ tasks:
             uv lock
           fi
       - uv run --no-sync basedpyright --warnings
-      - uv run --no-sync ruff format src --check
+      - uv run --no-sync ruff format --check --exclude '*.md'
       - uv run --no-sync ruff check
   fix:
     deps: [config]
     cmds:
-      - uv run --no-sync ruff format src
+      - uv run --no-sync ruff format --exclude '*.md'
       # enable trivial fixes
       - uv run --no-sync ruff check --fix --config "lint.extend-fixable=['I001','RUF022']"
       

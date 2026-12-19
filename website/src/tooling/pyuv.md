@@ -91,3 +91,4 @@ provides way to customize the generated config:
 - `reports = {}`: object of rule to values. The key are the pyright rules without the `report` prefix,
   and the value is the override (like `"none"`). This is mostly used to turn off annoying pyright warnings
   when needed.
+- `exec-roots = []`: array of directories that gets generated as `root` of `executionEnvironments`
