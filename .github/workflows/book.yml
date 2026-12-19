@@ -16,6 +16,7 @@ jobs:
           persist-credentials: false
       - uses: ./actions/setup
         with:
+          rust: stable
           tool-mdbook: true
 
       - run: task build-website
