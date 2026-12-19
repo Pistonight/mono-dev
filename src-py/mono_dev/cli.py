@@ -78,6 +78,7 @@ def _config() -> None:
         "ignore": out_ignore,
         "reportUnusedCallResult": "none",
         "reportExplicitAny": "none",
+        "reportMissingTypeStubs": "none",
     }
 
     if out_exec_envs:
