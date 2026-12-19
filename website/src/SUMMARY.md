@@ -14,6 +14,7 @@
   - [TypeScript](./tooling/ecma.md)
   - [Rust](./tooling/cargo.md)
   - [C/C++](./tooling/ccpp.md)
+  - [Python](./tooling/pyuv.md)
   - [Go](./tooling/go.md)
   - [Docker](./tooling/docker.md)
   - [Mdbook](./tooling/mdbook.md)

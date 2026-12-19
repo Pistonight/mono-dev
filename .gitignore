@@ -11,4 +11,8 @@ node_modules
 /*.tgz
 /pack
 /dist
+/dist-py
 /docs
+pyrightconfig.json
+__pycache__
+.venv

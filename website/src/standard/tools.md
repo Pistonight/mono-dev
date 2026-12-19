@@ -27,8 +27,7 @@ The system tools are expected to be installed and available globally on your sys
     > every project has a `Taskfile.yml` which works regardless of the language/ecosystem.
 4. **Git submodule manager**: For projects with submodules it's recommended
    to use [`magoo`](https://github.com/Pistonite/magoo), which is a wrapper
-   for `git submodule`. If you are a veteran of git-submodule commands you can
-   also run
+   for `git submodule`.
     > [!NOTE]
     > If you are a veteran of git-submodule commands, you can also opt to run
     > the git-submodule commands directly.
@@ -107,4 +106,11 @@ For Java projects:
 ## Python
 For Python projects or projects that contain python scripts:
 - Install [`uv`](https://docs.astral.sh/uv/)
+- Install the language server extensions for your IDE
+  for `basedpyright` and `ruff`. The vanilla `pyright` (default for VS Code)
+  will also work if you only care about getting auto-complete and basic LSP features (like goto-definition),
+  and don't care about showing the stricter rules from `basedpyright`.
+- Install [`magoo`](https://github.com/Pistonite/magoo) for submodule management,
+  as Python projects add `mono-dev` as a submodule. 
+
 

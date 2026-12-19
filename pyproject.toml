@@ -1,0 +1,23 @@
+[project]
+name = "mono-dev"
+version = "0.1.0"
+description = "Python dev dependencies"
+requires-python = ">=3.14"
+dependencies = [
+    "basedpyright>=1.40.2",
+    "ruff>=0.17.7",
+    "tomli>=2.5.0",
+]
+
+[project.scripts]
+mono-dev = "mono_dev.cli:main"
+
+[tool.mono-dev]
+include = ["src-py"]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "src-py"

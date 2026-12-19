@@ -1,0 +1,59 @@
+import json
+from typing import cast
+
+import tomli
+
+
+def main() -> None:
+
+    with open("pyproject.toml", "rb") as config_file:
+        config = tomli.load(config_file)
+    # figure out include and ignore
+    out_ignore: list[str] = []
+    if "tool" in config and "ruff" in config["tool"] and "extend-exclude" in config["tool"]["ruff"]:
+        extend_exclude_raw  = config["tool"]["ruff"]["extend-exclude"]  # pyright: ignore[reportAny]
+        if isinstance(extend_exclude_raw, list):
+            extend_exclude = cast(list[str], extend_exclude_raw)
+            for entry in extend_exclude:
+                entry = str(entry)
+                if entry.endswith(("/", "\\")):
+                    out_ignore.append(entry)
+                    out_ignore.append(entry + "**/*")
+                else:
+                    out_ignore.append(entry)
+                    out_ignore.append(entry + "/")
+                    out_ignore.append(entry + "/**/*")
+
+    out_exclude = [
+        "**/dist", "**/target", "**/__pycache__", "**/node_modules","**/.*"
+    ]
+
+    out_include: list[str] = []
+    if "tool" in config and "mono-dev" in config["tool"] and "include" in config["tool"]["mono-dev"]:
+        include_raw  = config["tool"]["mono-dev"]["include"]  # pyright: ignore[reportAny]
+        if isinstance(include_raw, list):
+            include = cast(list[str], include_raw)
+            for entry in include:
+                entry = str(entry)
+                out_include.append(entry)
+
+    pyright_config = {
+        "venvPath": ".",
+        "venv": ".venv",
+        "include": out_include,
+        "exclude": out_exclude,
+        "ignore": out_ignore,
+        "reportUnusedCallResult": "none",
+        "reportExplicitAny": "none"
+    }
+
+    if "tool" in config and "mono-dev" in config["tool"] and "reports" in config["tool"]["mono-dev"]:
+        reports_raw  = config["tool"]["mono-dev"]["reports"]  # pyright: ignore[reportAny]
+        if isinstance(reports_raw, dict):
+            include = cast(dict[str, str], reports_raw)
+            for (key, value) in include.items():
+                pyright_config[f"report{key}"] = str(value)
+
+    with open("pyrightconfig.json", "w", encoding="utf8", newline="\n") as pyright_config_file:
+        json.dump(pyright_config, pyright_config_file, ensure_ascii=True, indent=4, sort_keys=True)
+

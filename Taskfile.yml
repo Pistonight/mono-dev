@@ -12,13 +12,17 @@ includes:
     taskfile: vendored/typedoc-theme-oxide
     dir: vendored/typedoc-theme-oxide
     internal: true
+  pyuv:
+    taskfile: task/pyuv.yaml
+    internal: true
 
 tasks:
   install:
     desc: Install or sync project dependencies
     cmds:
       - pnpm install
-      - task: website:config
+      - uv sync
+      - task: website:install
 
   install-cargo-extra-tools:
     aliases: [icets]
@@ -45,11 +49,13 @@ tasks:
     deps: [build]
     cmds:
       - node bin/mono.js check
+      - task: pyuv:check
   fix:
     desc: Fix style
     deps: [build]
     cmds:
       - node bin/mono.js check -f
+      - task: pyuv:fix
 
   test:
     deps: [build]
