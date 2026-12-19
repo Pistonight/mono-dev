@@ -39,7 +39,7 @@ magoo install https://github.com/Pistonight/mono-dev mono-dev --branch main --na
     ]
 
     [tool.uv.sources]
-    mono-dev.path = "mono-dev"
+    mono-dev = { path = "mono-dev", editable = true }
 
     [project.scripts] # if the project has a runnable CLI
     my-package = "my_package.cli:main"

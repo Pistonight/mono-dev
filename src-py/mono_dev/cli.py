@@ -124,4 +124,6 @@ def _dump_format_dir() -> None:
                 out_include.append(entry)
     if not out_include:
         raise RuntimeError("must specify tool.mono-dev.include")
-    print(" ".join(out_include))
+
+    # must ensure no newline is written
+    sys.stdout.buffer.write(" ".join(out_include).encode("utf-8"))
