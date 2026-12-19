@@ -1,4 +1,5 @@
 import json
+import sys
 from typing import cast
 
 import tomli
@@ -6,6 +7,20 @@ import tomli
 
 def main() -> None:
 
+    command = sys.argv[1]
+    if not command:
+        raise RuntimeError("a command is needed")
+
+    match command:
+        case "config":
+            return _config()
+        case "dump-format-dir":
+            return _dump_format_dir()
+        case other:
+            raise RuntimeError("unknown command: " + other)
+
+
+def _config() -> None:
     with open("pyproject.toml", "rb") as config_file:
         config = tomli.load(config_file)
     # figure out include and ignore
@@ -89,3 +104,23 @@ def main() -> None:
             indent=4,
             sort_keys=True,
         )
+
+
+def _dump_format_dir() -> None:
+    with open("pyproject.toml", "rb") as config_file:
+        config = tomli.load(config_file)
+    out_include: list[str] = []
+    if (
+        "tool" in config
+        and "mono-dev" in config["tool"]
+        and "include" in config["tool"]["mono-dev"]
+    ):
+        include_raw = config["tool"]["mono-dev"]["include"]  # pyright: ignore[reportAny]
+        if isinstance(include_raw, list):
+            include = cast(list[str], include_raw)
+            for entry in include:
+                entry = str(entry)
+                out_include.append(entry)
+    if not out_include:
+        raise RuntimeError("must specify tool.mono-dev.include")
+    print(" ".join(out_include))
