@@ -6,7 +6,7 @@ members = [
 
 [workspace.dependencies.cu]
 package = "pistonite-cu"
-version = "0.9.3"
+version = "0.9.10"
 
 [workspace.dependencies]
-similar = "3.2.0"
+similar = "3.3.0"
