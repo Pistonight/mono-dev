@@ -105,8 +105,10 @@ tasks:
         performance-*,
         modernize-*,
         -modernize-use-trailing-return-type,
+        -modernize-avoid-c-arrays,
         readability-*,
         -readability-magic-numbers,
+        -readability-identifier-length,
         {{.ADD_CHECKS | default "" | trim}}'
 
     cmds:
