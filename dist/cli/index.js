@@ -1,4 +1,4 @@
-import { b as e, g as t } from "../util.js";
+import { h as e, y as t } from "../util.js";
 // src/cli/index.ts
 var n = async (n) => {
 	n.length || (r(), process.exit(0));
@@ -8,7 +8,7 @@ var n = async (n) => {
 		case "--help":
 		case "?":
 		case "-h": return r(), process.exit(0);
-		case "version": return console.log("mono-dev " + t()), process.exit(0);
+		case "version": return console.log("mono-dev " + e()), process.exit(0);
 		case "config": {
 			let { runCheck: e } = await import("../check.js");
 			return process.exit(await e(["--config-only"]));
@@ -42,7 +42,7 @@ var n = async (n) => {
 			return process.exit(await e(a));
 		}
 	}
-	e("unknown command " + i), r(), process.exit(1);
+	t("unknown command " + i), r(), process.exit(1);
 }, r = () => {
 	console.log("mono-dev CLI\n  config           Generate typeck and eslint config, for language servers\n  check [-f]       Run typeck, prettier, eslint\n  build            Build library (for bundling app run vite directly)\n  test  ARGS...    Run test (with vitest)\n  doc   [--json]   Build documentation \n  taskfile         Fixup taskfiles\n  publish [-n]     Publish the package (-n for dry-run)\n  version          Print the version\n");
 };

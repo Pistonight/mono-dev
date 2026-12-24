@@ -1,0 +1,38 @@
+# Taskfile include for Python/UV ecosystem
+version: '3'
+
+tasks:
+  install-full:
+    cmds:
+      - uv sync
+
+  install-deps:
+    cmds:
+      - uv sync --no-install-project
+
+  config:
+    cmds:
+      - uv run --no-sync mono-dev config
+
+  check:
+    deps: [config]
+    cmds:
+      - silent: true
+        cmd: |
+          if [ -n "$CI" ]; then
+            echo '==> checking uv.lock'
+            uv lock --check
+          else
+            echo '==> updating uv.lock'
+            uv lock
+          fi
+      - uv run --no-sync basedpyright --warnings
+      - uv run --no-sync ruff format $(uv run --no-sync mono-dev dump-format-dir) --check --exclude '*.md'
+      - uv run --no-sync ruff check
+  fix:
+    deps: [config]
+    cmds:
+      - uv run --no-sync ruff format $(uv run --no-sync mono-dev dump-format-dir) --exclude '*.md'
+      # enable trivial fixes
+      - uv run --no-sync ruff check --fix --config "lint.extend-fixable=['I001','RUF022']"
+      

@@ -32,7 +32,7 @@ var o = Object.create, s = Object.defineProperty, c = Object.getOwnPropertyDescr
 		t = e, r = n.join(t, "package.json");
 	}
 	return n.resolve(r);
-}, S = () => "0.5.10", C = (e, t) => t.filter((t) => w(e, t)), w = (e, t) => !!(e.dependencies && t in e.dependencies || e.devDependencies && t in e.devDependencies || e.peerDependencies && t in e.peerDependencies || e.optionalDependencies && t in e.optionalDependencies || e.bundledDependencies && t in e.bundledDependencies), T = "[mono]", E = (...e) => console.log(T, ...e), D = (...e) => console.warn("\x1B[33m[mono]", ...e, "\x1B[0m"), O = (...e) => console.error("\x1B[31m[mono]", ...e, "\x1B[0m"), k = (e) => e.split("\r").map((e) => e.trimEnd()).join("\n"), A = async (e, n) => {
+}, S = () => "0.5.12", C = (e, t) => t.filter((t) => w(e, t)), w = (e, t) => !!(e.dependencies && t in e.dependencies || e.devDependencies && t in e.devDependencies || e.peerDependencies && t in e.peerDependencies || e.optionalDependencies && t in e.optionalDependencies || e.bundledDependencies && t in e.bundledDependencies), T = "[mono]", E = (...e) => console.log(T, ...e), D = (...e) => console.warn("\x1B[33m[mono]", ...e, "\x1B[0m"), O = (...e) => console.error("\x1B[31m[mono]", ...e, "\x1B[0m"), k = (e) => e.split("\r").map((e) => e.trimEnd()).join("\n"), A = async (e, n) => {
 	n = k(n);
 	try {
 		if (await t.readFile(e, "utf8") === n) return { val: !1 };
@@ -56,16 +56,16 @@ var o = Object.create, s = Object.defineProperty, c = Object.getOwnPropertyDescr
 		if ("code" in e) return t ? `${e.code}` : `error code: ${j(e.code, !0)}`;
 	}
 	return `${e}`;
-}, M = () => H("vitest", "vitest/vitest.mjs", i.cwd(), i.argv.slice(2), { exit: !0 }), N = (e, t) => H("vitest", "vitest/vitest.mjs", e, t, {}), P = () => H("vite", "vite/bin/vite.js", i.cwd(), i.argv.slice(2), { exit: !0 }), F = (e, t) => H("vite", "vite/bin/vite.js", e, t, {}), I = (e, t) => H("oxlint", "oxlint/bin/oxlint", e, t, {}), L = (e, t) => H("eslint", "eslint/bin/eslint.js", e, t, {}), R = () => H("tsgo", "@typescript/native-preview/bin/tsgo", i.cwd(), i.argv.slice(2), { exit: !0 }), z = (e, t) => H("tsgo", "@typescript/native-preview/bin/tsgo", e, t, {}), B = () => W(V(), i.cwd(), i.argv.slice(2), { exit: !0 }), V = () => {
+}, M = () => V("vitest", "vitest/vitest.mjs", i.cwd(), i.argv.slice(2), { exit: !0 }), N = (e, t) => V("vitest", "vitest/vitest.mjs", e, t, {}), P = () => V("vite", "vite/bin/vite.js", i.cwd(), i.argv.slice(2), { exit: !0 }), F = (e, t) => V("vite", "vite/bin/vite.js", e, t, {}), I = (e, t) => V("oxlint", "oxlint/bin/oxlint", e, t, {}), L = () => V("tsgo", "@typescript/native-preview/bin/tsgo", i.cwd(), i.argv.slice(2), { exit: !0 }), R = (e, t) => V("tsgo", "@typescript/native-preview/bin/tsgo", e, t, {}), z = () => U(B(), i.cwd(), i.argv.slice(2), { exit: !0 }), B = () => {
 	let e = import.meta.resolve(`@oxlint-tsgolint/${i.platform}-${i.arch}/tsgolint${i.platform === "win32" ? ".exe" : ""}`);
 	return r.fileURLToPath(e);
-}, H = (t, r, a, o, s) => {
+}, V = (t, r, a, o, s) => {
 	let { exit: c = !1, isJs: l = !0 } = s, u = n.resolve(y, "..", r);
-	return e.existsSync(u) || (u = n.join(y, "node_modules", r)), l ? W(i.execPath, a, [u, ...o], { binName: t }) : W(u, a, o, {
+	return e.existsSync(u) || (u = n.join(y, "node_modules", r)), l ? U(i.execPath, a, [u, ...o], { binName: t }) : U(u, a, o, {
 		exit: c,
 		binName: t
 	});
-}, U = async (t, n, r) => {
+}, H = async (t, n, r) => {
 	let a = t;
 	if (i.platform === "win32" && !t.toLowerCase().endsWith(".exe") && (t += ".exe"), e.existsSync(t)) {
 		let { default: e } = await import("./lib.js").then((e) => /* @__PURE__ */ m(e.default, 1));
@@ -80,24 +80,24 @@ var o = Object.create, s = Object.defineProperty, c = Object.getOwnPropertyDescr
 			else return { err: `executable ${t} not found on the system!` };
 		}
 	}
-	return W(t, n, r, {});
-}, W = (e, t, r, { exit: o = !1, binName: s }) => {
+	return U(t, n, r, {});
+}, U = (e, t, r, { exit: o = !1, binName: s }) => {
 	if (s ||= n.basename(e), i.platform === "win32" && e.endsWith(".cmd")) {
 		let n = a.spawnSync(`"${e}"`, r, {
 			stdio: "inherit",
 			cwd: t,
 			shell: !0
 		});
-		return G(s, n, o);
+		return W(s, n, o);
 	}
 	{
 		let n = a.spawnSync(e, r, {
 			cwd: t,
 			stdio: "inherit"
 		});
-		return G(s, n, o);
+		return W(s, n, o);
 	}
-}, G = (e, t, n = !1) => {
+}, W = (e, t, n = !1) => {
 	if (t.error) {
 		let e = `spawn failed: ${j(t.error)}`;
 		if (n) throw Error(e);
@@ -105,4 +105,4 @@ var o = Object.create, s = Object.defineProperty, c = Object.getOwnPropertyDescr
 	}
 	return t.status ? (n && (i.exitCode = t.status), { err: `'${e}' exited with status: ${t.status}` }) : {};
 };
-export { k as C, h as E, D as S, f as T, b as _, R as a, O as b, P as c, j as d, _ as f, S as g, C as h, z as i, N as l, y as m, I as n, B as o, g as p, U as r, F as s, L as t, M as u, x as v, A as w, E as x, w as y };
+export { A as C, k as S, h as T, x as _, z as a, E as b, N as c, _ as d, g as f, b as g, S as h, L as i, M as l, C as m, H as n, F as o, y as p, R as r, P as s, I as t, j as u, w as v, f as w, D as x, O as y };

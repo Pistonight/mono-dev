@@ -1,21 +1,18 @@
 import "./gen_vite.js";
 import e from "node:path";
-import t from "node:fs";
-import { C as n, S as r, g as i, p as a, w as o, x as s } from "./util.js";
-import { a as c, n as l, s as u } from "./project.js";
-import d from "node:fs/promises";
-// src/config/gen_eslint.ts
-var f = (r) => {
-	let i = e.join(r, "eslint.config.js");
-	t.writeFileSync(i, n("import { configure } from \"mono-dev/eslint-config\"; export default configure();"));
-}, p = async (t) => {
-	let n = e.join(t, "oxlint.config.mts");
-	return await o(n, "/* oxlint-disable */\nimport { configure } from \"mono-dev/oxlint-config\";\nexport default configure(import.meta.dirname);");
-}, m = async (e, t) => {
-	let n = h(e);
-	return n.err ? n : await l(e, t);
-}, h = (e) => e.private ? {} : { err: "'private' must be set to true to prevent accidental publishing; to pack for publishing please use mono publish" }, g = async (t, n) => {
-	let r = [
+import { C as t, b as n, f as r, h as i, x as a } from "./util.js";
+import { a as o, n as s, s as c } from "./project.js";
+import l from "node:fs/promises";
+import u from "node:fs";
+// src/config/gen_oxlint.ts
+var d = async (n) => {
+	let r = e.join(n, "oxlint.config.mts");
+	return await t(r, "/* oxlint-disable */\nimport { configure } from \"mono-dev/oxlint-config\";\nexport default configure(import.meta.dirname);");
+}, f = async (e, t) => {
+	let n = p(e);
+	return n.err ? n : await s(e, t);
+}, p = (e) => e.private ? {} : { err: "'private' must be set to true to prevent accidental publishing; to pack for publishing please use mono publish" }, m = async (n, r) => {
+	let i = [
 		"*.yml",
 		"*.yaml",
 		"*.toml",
@@ -24,83 +21,81 @@ var f = (r) => {
 		"*.hbs",
 		"tsconfig*.json",
 		"eslint.config.js"
-	], i = c(t, n);
-	for (let e of i) e.includes("tsconfig") || e.includes("eslint.config.js") || r.push(e);
-	return await o(e.join(n, ".prettierignore"), r.join("\n"));
-}, _ = async (n) => {
-	let i = !1, c = /* @__PURE__ */ new Set(), l = [], f = [], p = [], m = /* @__PURE__ */ new Set(), h = n["pistonight/mono-dev"]?.nocheck;
+	], a = o(n, r);
+	for (let e of a) e.includes("tsconfig") || e.includes("eslint.config.js") || i.push(e);
+	return await t(e.join(r, ".prettierignore"), i.join("\n"));
+}, h = async (i) => {
+	let o = !1, s = /* @__PURE__ */ new Set(), d = [], f = [], p = [], m = /* @__PURE__ */ new Set(), h = i["pistonight/mono-dev"]?.nocheck;
 	if (h) for (let e of h) e.startsWith("/") && !e.substring(1).includes("/") ? m.add(e.substring(1)) : e.includes("/") || m.add(e);
-	let g = (await d.readdir(".")).map(async (n) => {
-		let i = e.basename(n);
-		if (m.has(i)) {
-			p.push(n);
-			return;
+	let _ = (await l.readdir(".")).map(async (t) => {
+		let n = e.basename(t), r;
+		if (m.has(n)) p.push(t);
+		else {
+			try {
+				r = await l.stat(t);
+			} catch (e) {
+				console.error(e), a(`cannot stat ${t}, skipping`);
+				return;
+			}
+			if (r.isDirectory()) {
+				let n = e.join(t, "env.d.ts");
+				u.existsSync(n) ? d.push(t) : p.push(t);
+			} else t !== "tsconfig.json" && t.startsWith("tsconfig.") && t.endsWith(".json") ? s.add(t) : t.match(/\.(c|m)?tsx?$/) && !t.startsWith("oxlint.config") && f.push(t);
 		}
-		let a;
-		try {
-			a = await d.stat(n);
-		} catch (e) {
-			console.error(e), r(`cannot stat ${n}, skipping`);
-			return;
-		}
-		if (a.isDirectory()) {
-			let r = e.join(n, "env.d.ts");
-			t.existsSync(r) ? l.push(n) : p.push(n);
-		} else n !== "tsconfig.json" && n.startsWith("tsconfig.") && n.endsWith(".json") ? c.add(n) : n.match(/\.(c|m)?tsx?$/) && !n.startsWith("oxlint.config") && f.push(n);
 	});
-	await Promise.all(g);
-	let _ = new Set(c);
-	f.length && _.delete("tsconfig._.json"), l.forEach((e) => {
-		_.delete(`tsconfig.${e}.json`), _.delete(`tsconfig.${e}__${a}.json`);
+	await Promise.all(_);
+	let v = new Set(s);
+	f.length && v.delete("tsconfig._.json"), d.forEach((e) => {
+		v.delete(`tsconfig.${e}.json`), v.delete(`tsconfig.${e}__${r}.json`);
 	});
-	let y = l.map(async (e) => {
-		let t = `tsconfig.${e}.json`, n = {
+	let y = d.map(async (e) => {
+		let n = `tsconfig.${e}.json`, r = {
 			compilerOptions: {
-				...v.compilerOptions,
+				...g.compilerOptions,
 				tsBuildInfoFile: `node_modules/.mono/tsconfig.${e}.tsbuildinfo`,
 				rootDir: "."
 			},
 			include: [e]
-		}, r = await o(t, u(n) || "");
-		return r.err ? r : (r.val && (i = !0), {});
+		}, i = await t(n, c(r) || "");
+		return i.err ? i : (i.val && (o = !0), {});
 	});
-	_.size && (i = !0);
+	v.size && (o = !0);
 	let b = (async () => {
-		for (let e of _) s(`removing ${e}`), await d.unlink(e);
+		for (let e of v) n(`removing ${e}`), await l.unlink(e);
 	})();
 	if (f.length) {
 		let e = {
 			compilerOptions: {
-				...v.compilerOptions,
+				...g.compilerOptions,
 				tsBuildInfoFile: "node_modules/.mono/tsconfig._.tsbuildinfo",
 				rootDir: "."
 			},
 			include: f
-		}, t = await o("tsconfig._.json", u(e) || "");
-		if (t.err) return t;
-		t.val && (i = !0);
+		}, n = await t("tsconfig._.json", c(e) || "");
+		if (n.err) return n;
+		n.val && (o = !0);
 	}
-	let x = f.length + l.length;
+	let x = f.length + d.length;
 	await b;
 	let S = await Promise.all(y);
 	for (let e of S) if (e.err) return e;
 	if (x) {
-		let e = l.map((e) => ({ path: `./tsconfig.${e}.json` }));
+		let e = d.map((e) => ({ path: `./tsconfig.${e}.json` }));
 		f.length && e.push({ path: "./tsconfig._.json" });
-		let t = await o("tsconfig.json", u({
+		let n = await t("tsconfig.json", c({
 			compilerOptions: {},
 			files: [],
 			references: e
 		}) || "");
-		if (t.err) return t;
-		t.val && (i = !0);
-	} else t.existsSync("tsconfig.json") && (i = !0, s("removing tsconfig.json"), await d.unlink("tsconfig.json"));
+		if (n.err) return n;
+		n.val && (o = !0);
+	} else u.existsSync("tsconfig.json") && (o = !0, n("removing tsconfig.json"), await l.unlink("tsconfig.json"));
 	return { val: {
-		changed: i,
+		changed: o,
 		projectCount: x,
 		nonTsDirectories: p
 	} };
-}, v = { compilerOptions: {
+}, g = { compilerOptions: {
 	noEmit: !0,
 	composite: !0,
 	incremental: !0,
@@ -126,30 +121,30 @@ var f = (r) => {
 	declaration: !0,
 	emitDeclarationOnly: !0,
 	stableTypeOrdering: !0
-} }, y = (e) => {
-	let n = i();
-	if (n) {
-		if (!t.existsSync(e)) t.mkdirSync(e, { recursive: !0 }), t.writeFileSync(`${e}/version`, n);
+} }, _ = (e) => {
+	let t = i();
+	if (t) {
+		if (!u.existsSync(e)) u.mkdirSync(e, { recursive: !0 }), u.writeFileSync(`${e}/version`, t);
 		else {
-			let i = !1;
+			let r = !1;
 			try {
-				let r = t.readFileSync(`${e}/version`, "utf-8").trim();
-				r !== n && (s(`cleaning cache because of version update: ${r} -> ${n}`), i = !0);
+				let i = u.readFileSync(`${e}/version`, "utf-8").trim();
+				i !== t && (n(`cleaning cache because of version update: ${i} -> ${t}`), r = !0);
 			} catch {
-				i = !0;
+				r = !0;
 			}
-			if (i) {
-				t.rmSync(e, {
+			if (r) {
+				u.rmSync(e, {
 					recursive: !0,
 					force: !0
-				}), t.mkdirSync(e, { recursive: !0 });
+				}), u.mkdirSync(e, { recursive: !0 });
 				try {
-					t.writeFileSync(`${e}/version`, n);
+					u.writeFileSync(`${e}/version`, t);
 				} catch {
-					r("failed to write version file, will retry next time");
+					a("failed to write version file, will retry next time");
 				}
 			}
 		}
 	}
 };
-export { h as a, m as i, _ as n, p as o, g as r, f as s, y as t };
+export { p as a, f as i, h as n, d as o, m as r, _ as t };

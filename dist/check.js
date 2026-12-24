@@ -1,79 +1,70 @@
 import e from "node:path";
 import t from "node:fs";
 import n from "node:child_process";
-import { a as r, n as i, o as a, r as o, s, t as c } from "./config.js";
-import { S as l, _ as u, b as d, d as f, i as p, m, n as h, t as g, x as _ } from "./util.js";
-import { i as v, r as y, t as b } from "./project.js";
+import { a as r, n as i, o as a, r as o, t as s } from "./config.js";
+import { b as c, g as l, p as u, r as d, t as f, u as p, x as m, y as h } from "./util.js";
+import { i as g, r as _, t as v } from "./project.js";
 // src/cli/check.ts
-var x = async (e) => {
-	let { packageJsonPath: n, rootDir: p, cacheDir: m } = u();
-	c(m);
-	let h = JSON.parse(t.readFileSync(n, "utf-8")), g = h["pistonight/mono-dev"]?.oxlint, x = e.includes("--fix") || e.includes("-f"), E = e.includes("--config-only"), D = r(h);
-	if (D.err) return d("failed to validate package: " + D.err), 1;
-	let O = (async () => {
+var y = async (e) => {
+	let { packageJsonPath: n, rootDir: u, cacheDir: d } = l();
+	s(d);
+	let f = JSON.parse(t.readFileSync(n, "utf-8")), y = e.includes("--fix") || e.includes("-f"), C = e.includes("--config-only"), w = r(f);
+	if (w.err) return h("failed to validate package: " + w.err), 1;
+	let T = (async () => {
 		let e = Date.now(), t = (async () => {
 			try {
-				let e = await y(h, n);
-				return e.val ? { val: b(e.val, h) } : e;
+				let e = await _(f, n);
+				return e.val ? { val: v(e.val, f) } : e;
 			} catch (e) {
-				return console.error(e), { err: f(e) };
+				return console.error(e), { err: p(e) };
 			}
 		})(), r = (async () => {
 			try {
-				let e = await i(h);
+				let e = await i(f);
 				if (!e.val) return e;
 				let t = e.val, n = t.changed;
 				if (t.projectCount) {
-					if (g) {
-						let e = await a(p);
-						if (e.err) return e;
-						e.val && (n = !0);
-					} else {
-						try {
-							s(p);
-						} catch (e) {
-							return { err: f(e) };
-						}
-						n = !0;
-					}
+					let e = await a(u);
+					if (e.err) return e;
+					e.val && (n = !0);
 				}
 				return t.changed = n, { val: t };
 			} catch (e) {
-				return console.error(e), { err: f(e) };
+				return console.error(e), { err: p(e) };
 			}
-		})(), c = (async () => {
+		})(), s = (async () => {
 			try {
-				return await o(h, p);
+				return await o(f, u);
 			} catch (e) {
-				return console.error(e), { err: f(e) };
+				return console.error(e), { err: p(e) };
 			}
-		})(), [l, u, m] = await Promise.all([
+		})(), [c, l, d] = await Promise.all([
 			t,
 			r,
-			c
-		]), _ = !0;
-		l.val || (d("failed to generate subpath: " + l.err), _ = !1), u.err && (d("failed to generate ts/lint config: " + u.err), _ = !1), m.err && (d("failed to generate fmt config: " + u.err), _ = !1);
-		let v = Math.floor(Date.now() - e);
-		if (!_) return {
+			s
+		]), m = !0;
+		c.val || (h("failed to generate subpath: " + c.err), m = !1), l.err && (h("failed to generate ts/lint config: " + l.err), m = !1), d.err && (h("failed to generate fmt config: " + l.err), m = !1);
+		let g = Math.floor(Date.now() - e);
+		if (!m) return {
 			ok: !1,
 			changed: !0,
 			subpath: {},
-			configTime: v
+			configTime: g
 		};
-		let x = l.val, S = u.val, C = m.val;
+		let y = c.val, b = l.val, x = d.val;
 		return {
 			ok: !0,
-			changed: !x.isUpToDate || S.changed || C,
-			subpath: x,
-			tsConfig: S,
-			configTime: v
+			changed: !y.isUpToDate || b.changed || x,
+			subpath: y,
+			tsConfig: b,
+			configTime: g
 		};
-	})(), k, A = async (e) => {
-		if (!k) {
-			let t = Date.now(), r = await O;
-			if (k = r, r.ok) {
-				let e = await v(r.subpath, h, n);
-				e.err && (d(`failed to update subpath imports: ${e.err}`), k = {
+	})(), E, D = async (e) => {
+		if (!E) {
+			let t = Date.now(), r = await T;
+			if (E = r, r.ok) {
+				let e = await g(r.subpath, f, n);
+				e.err && (h(`failed to update subpath imports: ${e.err}`), E = {
 					ok: !1,
 					changed: !0,
 					subpath: {},
@@ -82,51 +73,32 @@ var x = async (e) => {
 			}
 			if (e) {
 				let e = Math.floor(Date.now() - t);
-				_(`config done (${e}ms; user ${r.configTime}ms)`);
+				c(`config done (${e}ms; user ${r.configTime}ms)`);
 			}
 		}
-		return k.ok ? k.changed ? "changed" : "ok" : "error";
-	}, j = () => {
+		return E.ok ? E.changed ? "changed" : "ok" : "error";
+	}, O = () => {
 		try {
-			if (!S(p)) return 31;
-			if (x) {
-				if (!T(p, m, x)) return 51;
-				if (g) {
-					if (!w(p, x)) return 41;
-				} else if (!C(p, m, x)) return 41;
+			if (!b(u)) return 31;
+			if (y) {
+				if (!S(u, d, y)) return 51;
+				if (!x(u, y)) return 41;
 			} else {
-				if (g) {
-					if (!w(p, x)) return 41;
-				} else if (!C(p, m, x)) return 41;
-				if (!T(p, m, x)) return 51;
+				if (!x(u, y)) return 41;
+				if (!S(u, d, y)) return 51;
 			}
 		} catch (e) {
-			return console.error(e), d(`execution error: ${f(e)}`), 71;
+			return console.error(e), h(`execution error: ${p(e)}`), 71;
 		}
 		return 0;
-	}, M = E ? 0 : j(), N = await A(M === 0);
-	return N === "ok" ? M : N === "error" ? (d("there were config errors; run `pnpm exec mono config` to only run the config stage!"), 21) : E ? 0 : (l("config changed, automatically rerunning the check!"), j());
-}, S = (e) => {
+	}, k = C ? 0 : O(), A = await D(k === 0);
+	return A === "ok" ? k : A === "error" ? (h("there were config errors; run `pnpm exec mono config` to only run the config stage!"), 21) : C ? 0 : (m("config changed, automatically rerunning the check!"), O());
+}, b = (e) => {
 	let t = Date.now();
-	if ("err" in p(e, ["--build", "--pretty"])) return d("typeck failed!"), !1;
+	if ("err" in d(e, ["--build", "--pretty"])) return h("typeck failed!"), !1;
 	let n = Math.floor(Date.now() - t);
-	return _(`typeck passed (${n}ms)`), !0;
-}, C = (t, n, r) => {
-	let i = [
-		".",
-		"--color",
-		"--report-unused-disable-directives",
-		"--max-warnings=0",
-		"--cache",
-		"--cache-location",
-		e.join(n, ".eslint-cache")
-	];
-	r && i.push("--fix");
-	let a = Date.now();
-	if ("err" in g(t, i)) return d("eslint failed!"), !1;
-	let o = Math.floor(Date.now() - a);
-	return _(`eslint passed (${o}ms)`), !0;
-}, w = (e, t) => {
+	return c(`typeck passed (${n}ms)`), !0;
+}, x = (e, t) => {
 	let n = [
 		".",
 		"--report-unused-disable-directives",
@@ -134,11 +106,11 @@ var x = async (e) => {
 	];
 	t && n.push("--fix");
 	let r = Date.now();
-	if ("err" in h(e, n)) return d("oxlint failed!"), !1;
+	if ("err" in f(e, n)) return h("oxlint failed!"), !1;
 	let i = Math.floor(Date.now() - r);
-	return _(`oxlint passed (${i}ms)`), !0;
-}, T = (t, r, i) => {
-	let a = e.join(t, ".prettierignore"), o = e.join(r, ".prettier-cache"), s = e.join(m, "bin", "prettier-wrapper.js"), c = Date.now(), l = n.spawnSync(process.argv[0], [
+	return c(`oxlint passed (${i}ms)`), !0;
+}, S = (t, r, i) => {
+	let a = e.join(t, ".prettierignore"), o = e.join(r, ".prettier-cache"), s = e.join(u, "bin", "prettier-wrapper.js"), l = Date.now(), d = n.spawnSync(process.argv[0], [
 		s,
 		a,
 		o,
@@ -147,12 +119,12 @@ var x = async (e) => {
 		cwd: t,
 		stdio: "pipe"
 	});
-	if (l.error) return d("failed to spawn prettier: " + l.error), !1;
-	if (l.status) {
-		let e = l.stderr.toString("utf-8").trim();
-		return console.warn(e.split("\n").map((e) => (e.startsWith("[warn]") && (e = e.substring(6)), e.replace("Run Prettier with --write to fix.", "").trimEnd())).join("\n")), d("prettier failed!"), !1;
+	if (d.error) return h("failed to spawn prettier: " + d.error), !1;
+	if (d.status) {
+		let e = d.stderr.toString("utf-8").trim();
+		return console.warn(e.split("\n").map((e) => (e.startsWith("[warn]") && (e = e.substring(6)), e.replace("Run Prettier with --write to fix.", "").trimEnd())).join("\n")), h("prettier failed!"), !1;
 	}
-	let u = Math.floor(Date.now() - c);
-	return _(`prettier passed (${u}ms)`), !0;
+	let f = Math.floor(Date.now() - l);
+	return c(`prettier passed (${f}ms)`), !0;
 };
-export { x as runCheck };
+export { y as runCheck };

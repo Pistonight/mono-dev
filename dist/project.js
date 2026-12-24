@@ -1,6 +1,6 @@
 import e from "node:path";
 import t from "node:fs";
-import { C as n, S as r, b as i, f as a, p as o, x as s } from "./util.js";
+import { S as n, b as r, d as i, f as a, x as o, y as s } from "./util.js";
 import c from "node:fs/promises";
 // src/util/json.ts
 var l = 4, u = (e) => d(e, 0), d = (e, t) => {
@@ -41,7 +41,7 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 	let u = c.exports, d = new Set(c["pistonight/mono-dev"]?.nocompile || []), f = c["pistonight/mono-dev"]?.compile || {}, p = "./src/", m = [];
 	for (let c in u) {
 		if (d.has(c)) {
-			l && r(`skipping nocompile export '${c}'`);
+			l && o(`skipping nocompile export '${c}'`);
 			continue;
 		}
 		let h = c;
@@ -52,41 +52,41 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 		}
 		let g = u[c];
 		if (typeof g != "string") {
-			let r = g.import;
-			if (!r) return { err: `object-type 'exports' must be have an 'import' (for entry point '${c}')` };
-			if (!r.startsWith("./dist/") || !r.endsWith(".js")) return { err: `object-type 'exports' .import must start with ./${a}/ and end with .js (for entry point '${c}')` };
-			let i = "./" + a + "/" + o + "/src" + r.substring(a.length + 2, r.length - 3) + ".d.ts", u = g.types;
-			if (u !== i) return { err: `object-type 'exports' .import=${r} must be have .types=${i} (for entry point '${c}')` };
+			let o = g.import;
+			if (!o) return { err: `object-type 'exports' must be have an 'import' (for entry point '${c}')` };
+			if (!o.startsWith("./dist/") || !o.endsWith(".js")) return { err: `object-type 'exports' .import must start with ./${i}/ and end with .js (for entry point '${c}')` };
+			let s = "./" + i + "/" + a + "/src" + o.substring(i.length + 2, o.length - 3) + ".d.ts", u = g.types;
+			if (u !== s) return { err: `object-type 'exports' .import=${o} must be have .types=${s} (for entry point '${c}')` };
 			let d = f[c];
 			if (!d) return { err: `object-type 'exports' must have the source specified in mono-dev 'compile' option (for entry point '${c}')` };
 			let p = e.join(n, d);
 			if (!t.existsSync(p)) return { err: `couldn't find extra compile source ${d} (for entry point '${c}')` };
-			l && s(`configured compile entry "${c}": ${d}`), m.push({
+			l && r(`configured compile entry "${c}": ${d}`), m.push({
 				entryName: h,
 				sourcePathAbs: p,
-				distPathRel: r.substring(a.length + 3),
-				distDtsPathRel: u.substring(a.length + 3)
+				distPathRel: o.substring(i.length + 3),
+				distDtsPathRel: u.substring(i.length + 3)
 			});
 			continue;
 		}
 		if (c.includes(" ")) return { err: `entry name must not contain space: '${c}'` };
 		if (c === "index") return { err: "entry name must not be \"index\", use \".\" instead" };
-		if (c === "_dts_") return { err: `entry name must not be "${o}"` };
+		if (c === "_dts_") return { err: `entry name must not be "${a}"` };
 		if (g.endsWith(".d.ts")) {
-			l && r(`skipping raw .d.ts export '${c}'`);
+			l && o(`skipping raw .d.ts export '${c}'`);
 			continue;
 		}
 		if (!g.match(/\.(c|m)?tsx?$/)) {
-			l && r(`skipping non-typescript export '${c}'`);
+			l && o(`skipping non-typescript export '${c}'`);
 			continue;
 		}
 		if (!g.startsWith(p)) return { err: `compiled export path must start with '${p}' (for entry point '${c}')` };
 		let _ = g.substring(6), v = e.join(n, g);
 		if (!t.existsSync(v)) return { err: `couldn't find compiled export source ${g} (for entry point '${c}')` };
-		l && s(`auto-configured entry "${c}": ${g}`);
+		l && r(`auto-configured entry "${c}": ${g}`);
 		let y = _.lastIndexOf(".");
-		y === -1 && (i("unexpected: failed to get inSrcPath extension"), process.exit(1));
-		let b = _.substring(0, y) + ".js", x = o + "/src/" + _.substring(0, y) + ".d.ts";
+		y === -1 && (s("unexpected: failed to get inSrcPath extension"), process.exit(1));
+		let b = _.substring(0, y) + ".js", x = a + "/src/" + _.substring(0, y) + ".d.ts";
 		m.push({
 			entryName: h,
 			sourcePathAbs: v,
@@ -162,24 +162,25 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 		isUpToDate: !1,
 		importMap: e.importMap
 	};
-}, v = async (e, t, i) => {
-	if (!e.enabled) return r("auto subpath import mapping is disabled"), {};
+}, v = async (e, t, r) => {
+	if (!e.enabled) return o("auto subpath import mapping is disabled"), {};
 	if (e.isUpToDate) return {};
-	let a = d(e.importMap, 4), o = (await c.readFile(i, "utf-8")).trim(), s = o.split("\n").map((e) => e.trimEnd()), l, f, p;
-	if (l = s.indexOf("    \"imports\": {"), l !== -1) {
-		if (f = s.indexOf("    },", l + 1), f === -1) {
-			if (f = s.indexOf("    }", l + 1), f === -1) return { err: "failed to edit 'imports' in package.json: cannot find end of 'imports' field. Please delete the field manually and retry" };
+	let i = d(e.importMap, 4), a = (await c.readFile(r, "utf-8")).trim(), s = a.split("\n").map((e) => e.trimEnd()), l, f, p, m;
+	if ((l = s.indexOf("    \"imports\": {")) !== -1) {
+		if ((f = s.indexOf("    },", l + 1)) === -1) {
+			if ((f = s.indexOf("    }", l + 1)) === -1) return { err: "failed to edit 'imports' in package.json: cannot find end of 'imports' field. Please delete the field manually and retry" };
 			p = !0;
 		} else p = !1;
-	} else l = s.indexOf("    \"imports\": {}"), l === -1 ? (l = s.indexOf("    \"imports\": {},"), l === -1 ? (l = f = -1, p = !1) : (f = l, p = !1)) : (f = l, p = !0);
+	} else (l = s.indexOf("    \"imports\": {}")) === -1 ? (l = s.indexOf("    \"imports\": {},")) === -1 ? (l = f = -1, p = !1) : (f = l, p = !1) : (f = l, p = !0);
 	if (l === -1 && "imports" in t) return { err: "failed to edit 'imports' in package.json: cannot locate 'imports' field. Please delete the field manually and retry" };
-	let m;
 	if (l !== -1) {
 		let t = p ? "" : ",";
-		e ? s.splice(l, f - l + 1, `    "imports": ${a}${t}`) : s.splice(l, f - l + 1), m = n(s.join("\n"));
+		e ? s.splice(l, f - l + 1, `    "imports": ${i}${t}`) : s.splice(l, f - l + 1), m = n(s.join("\n"));
 	} else if (e) {
-		let e = o.endsWith("}") ? o.substring(0, o.length - 1) : o;
-		m = n(e.trimEnd() + `,\n    "imports": ${a}\n}`);
+		let e = a.endsWith("}") ? a.substring(0, a.length - 1) : a;
+		m = n(e.trimEnd() + `,
+    "imports": ${i}
+}`);
 	} else return {};
 	let h = { ...t };
 	e ? h.imports = e.importMap : delete h.imports;
@@ -193,6 +194,6 @@ var l = 4, u = (e) => d(e, 0), d = (e, t) => {
 	} catch {
 		return { err: "failed to edit 'imports' in package.json: failed to edit 'imports': content is not valid JSON after editing. Please delete the field manually and retry" };
 	}
-	return await c.writeFile(i, m), e ? t.imports = e.importMap : delete t.imports, r("updated subpath import mapping"), {};
+	return await c.writeFile(r, m), e ? t.imports = e.importMap : delete t.imports, o("updated subpath import mapping"), {};
 };
 export { p as a, v as i, m as n, f as o, h as r, u as s, _ as t };

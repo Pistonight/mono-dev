@@ -2,7 +2,7 @@ import e from "node:path";
 import t from "node:fs";
 import { Application as n } from "typedoc";
 import { i as r, n as i, t as a } from "./config.js";
-import { _ as o, b as s } from "./util.js";
+import { g as o, y as s } from "./util.js";
 import { o as c } from "./project.js";
 // src/cli/doc.ts
 var l = async (l) => {

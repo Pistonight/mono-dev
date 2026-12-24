@@ -2,7 +2,7 @@ import e from "node:path";
 import t from "node:fs";
 import n from "node:url";
 import { defineConfig as r } from "oxlint";
-import { y as i } from "../util.js";
+import { v as i } from "../util.js";
 import { a } from "../project.js";
 // src/config/configure_oxlint.ts
 var o = (a) => {

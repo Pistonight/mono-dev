@@ -48,6 +48,8 @@ export interface MonoDevOptions {
     sourcemap?: boolean | "inline" | "hidden";
     /** undefined = true, set to false to disable zapping "imports" field in package.json */
     importmap?: false; // generate subpath imports
+    /** Generate minified bundle for library (does not affect app builds) */
+    minify?: boolean;
     /** should jsdom be used in test environments */
     jsdom?: boolean;
     /**
@@ -81,9 +83,6 @@ export interface MonoDevOptions {
         /** COMMIT by running git rev-parse HEAD */
         COMMIT?: boolean;
     };
-
-    /** Enable oxlint (will be removed after migration) **/
-    oxlint?: boolean;
 }
 
 export interface LibExportConfig {

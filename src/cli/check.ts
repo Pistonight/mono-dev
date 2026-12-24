@@ -4,7 +4,6 @@ import child_process from "node:child_process";
 
 import {
     checkMonodevVersion,
-    genEslintConfig,
     genOxlintConfig,
     genPrettierConfig,
     genTypeScriptConfig,
@@ -13,7 +12,6 @@ import {
 } from "#config";
 import {
     errstr,
-    executeESLint,
     executeOxlint,
     executeTsc,
     getProjectLocations,
@@ -36,7 +34,6 @@ export const runCheck = async (args: string[]): Promise<number> => {
     checkMonodevVersion(cacheDir);
     const packageJson: PackageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
 
-    const useOxlint = packageJson["pistonight/mono-dev"]?.oxlint;
     const fix = args.includes("--fix") || args.includes("-f");
     const configOnly = args.includes("--config-only");
 
@@ -71,20 +68,11 @@ export const runCheck = async (args: string[]): Promise<number> => {
                 const ts = result.val;
                 let changed = ts.changed;
                 if (ts.projectCount) {
-                    if (useOxlint) {
-                        const oxlintResult = await genOxlintConfig(rootDir);
-                        if (oxlintResult.err) {
-                            return oxlintResult;
-                        }
-                        if (oxlintResult.val) {
-                            changed = true;
-                        }
-                    } else {
-                        try {
-                            genEslintConfig(rootDir);
-                        } catch (e) {
-                            return { err: errstr(e) };
-                        }
+                    const oxlintResult = await genOxlintConfig(rootDir);
+                    if (oxlintResult.err) {
+                        return oxlintResult;
+                    }
+                    if (oxlintResult.val) {
                         changed = true;
                     }
                 }
@@ -196,26 +184,14 @@ export const runCheck = async (args: string[]): Promise<number> => {
                 if (!runPrettier(rootDir, cacheDir, fix)) {
                     return 51;
                 }
-                if (useOxlint) {
-                    if (!runOxlint(rootDir, fix)) {
-                        return 41;
-                    }
-                } else {
-                    if (!runEslint(rootDir, cacheDir, fix)) {
-                        return 41;
-                    }
+                if (!runOxlint(rootDir, fix)) {
+                    return 41;
                 }
             } else {
                 // in check we can run eslint first because if prettier
                 // also pass, it's not going to change eslint ignore directives
-                if (useOxlint) {
-                    if (!runOxlint(rootDir, fix)) {
-                        return 41;
-                    }
-                } else {
-                    if (!runEslint(rootDir, cacheDir, fix)) {
-                        return 41;
-                    }
+                if (!runOxlint(rootDir, fix)) {
+                    return 41;
                 }
                 if (!runPrettier(rootDir, cacheDir, fix)) {
                     return 51;
@@ -260,30 +236,6 @@ const runTypeck = (rootDir: string): boolean => {
     }
     const tscTime = Math.floor(Date.now() - tscStartTime);
     logInfo(`typeck passed (${tscTime}ms)`);
-    return true;
-};
-
-const runEslint = (rootDir: string, cacheDir: string, fix: boolean): boolean => {
-    const args = [
-        ".",
-        "--color",
-        "--report-unused-disable-directives",
-        "--max-warnings=0",
-        "--cache",
-        "--cache-location",
-        path.join(cacheDir, ".eslint-cache"),
-    ];
-    if (fix) {
-        args.push("--fix");
-    }
-    const eslintStartTime = Date.now();
-    const eslintResult = executeESLint(rootDir, args);
-    if ("err" in eslintResult) {
-        logError("eslint failed!");
-        return false;
-    }
-    const eslintTime = Math.floor(Date.now() - eslintStartTime);
-    logInfo(`eslint passed (${eslintTime}ms)`);
     return true;
 };
 

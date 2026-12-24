@@ -186,6 +186,21 @@ export const patchUserConfigWithMonodev = (_env: ConfigEnv, config: UserConfig) 
         build.rolldownOptions.external = externals;
     }
 
+    if (!build.rolldownOptions.output) {
+        build.rolldownOptions.output = {};
+    }
+    if (monodevOptions.minify === true) {
+        if (Array.isArray(build.rolldownOptions.output)) {
+            logWarn("build.rolldownOptions.output is an array, not injecting minify option");
+        } else if (typeof build.rolldownOptions.output.minify !== "undefined") {
+            logWarn(
+                "build.rolldownOptions.output.minify is already specified, not injecting minify option",
+            );
+        } else {
+            build.rolldownOptions.output.minify = true;
+        }
+    }
+
     // === Test Config ===
     genVitest(config, monodevOptions);
 

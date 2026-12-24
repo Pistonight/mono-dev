@@ -4,7 +4,6 @@ export declare const executeVitest: (cwd: string, args: string[]) => Void<string
 export declare const executeViteShim: () => Void<string>;
 export declare const executeVite: (cwd: string, args: string[]) => Void<string>;
 export declare const executeOxlint: (cwd: string, args: string[]) => Void<string>;
-export declare const executeESLint: (cwd: string, args: string[]) => Void<string>;
 export declare const executeTscShim: () => Void<string>;
 export declare const executeTsc: (cwd: string, args: string[]) => Void<string>;
 export declare const executeTsgoLintShim: () => Void<string>;
