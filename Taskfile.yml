@@ -106,25 +106,3 @@ tasks:
              git -C node_modules/.mono/publish push;
              echo "published $lastversion -> $nextversion";
 
-    
-
-  upgrade:
-    desc: Upgrade dependencies
-    cmds:
-      - pnpm install @typescript/native-preview@beta
-      - >-
-        pnpm up
-        @types/bun @types/node
-        vite @babel/core @rolldown/plugin-babel @types/babel__core babel-plugin-react-compiler
-        @vitejs/plugin-react
-        vite-plugin-wasm
-        @eslint/js eslint eslint-plugin-react-hooks eslint-plugin-react-refresh eslint-plugin-react-compiler
-        globals
-        typescript
-        typescript-eslint
-        js-yaml
-        vitest
-        typedoc typedoc-theme-oxide
-        which @types/which
-      - pnpm dedupe
-      - pnpm dedupe --check

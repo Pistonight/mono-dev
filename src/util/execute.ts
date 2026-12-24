@@ -26,9 +26,6 @@ export const executeVite = (cwd: string, args: string[]): Void<string> => {
 export const executeOxlint = (cwd: string, args: string[]): Void<string> => {
     return executePackageBin("oxlint", "oxlint/bin/oxlint", cwd, args, {});
 };
-export const executeESLint = (cwd: string, args: string[]): Void<string> => {
-    return executePackageBin("eslint", "eslint/bin/eslint.js", cwd, args, {});
-};
 
 // mono-dev still uses ts-preview since tsc6 is needed for typedoc
 export const executeTscShim = (): Void<string> => {
